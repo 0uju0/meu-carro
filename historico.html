@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Histórico do carro · Tanque Cheio</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14181b;--mute:#5a6670;--line:#e3e7ea;--card:#f3f5f7;--hero:#0f3b55;--pri:#0f5a82;--acc:#ff5a1f;--ok:#1b8a4b;--warn:#b45309;--bad:#c62828}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:900px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--hero);color:#fff;padding:24px 0 28px}
+.brand{font:700 15px Outfit,sans-serif;color:#b9d3e2;margin-bottom:10px}
+header h1{font-size:clamp(28px,6vw,42px);font-weight:800}
+header p{margin:6px 0 0;color:#b9d3e2}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.fig{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}
+.fig b{display:block;font:700 24px Outfit,sans-serif}
+.fig span{font-size:13px;color:#b9d3e2}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main{padding:24px 0 48px}
+section{margin-bottom:28px}
+h2{font-size:24px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--mute)}
+.lem{padding:10px 0;border-bottom:1px solid var(--line)}
+.track{height:10px;border-radius:5px;background:var(--line);margin:6px 0;overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px}
+.aviso{background:var(--card);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--mute)}
+button{font:600 15px Inter,sans-serif;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 16px;cursor:pointer}
+footer{padding:24px 0 40px;font-size:13px;color:var(--mute);text-align:center}
+@media print{header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.noprint{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand">Tanque Cheio · Histórico do carro</div>
+ <h1 id="tNome">Carregando…</h1>
+ <p id="tSub"></p>
+ <div class="figs" id="figs" hidden>
+  <div class="fig"><b id="fKm">–</b><span>Última quilometragem registrada</span></div>
+  <div class="fig"><b id="fCons">–</b><span>Consumo médio</span></div>
+  <div class="fig"><b id="fMan">–</b><span>Manutenções e serviços</span></div>
+  <div class="fig"><b id="fDesde">–</b><span>Registros desde</span></div>
+ </div>
+</div></header>
+<main class="wrap" id="conteudo" hidden>
+ <section><h2>Manutenções, peças e serviços</h2><div id="gTab"></div></section>
+ <section><h2>Situação das revisões</h2><div id="lList"></div></section>
+ <section><h2>Abastecimentos</h2><div id="aTab"></div></section>
+ <p class="aviso">Estas informações foram registradas pelo próprio dono do carro no app Tanque Cheio. Elas não substituem vistoria, laudo cautelar ou notas fiscais. Consultado em <span id="tConsulta"></span>.</p>
+ <p class="noprint"><button type="button" onclick="print()">Imprimir ou salvar em PDF</button></p>
+</main>
+<main class="wrap" id="erro" hidden><p id="erroTxt"></p></main>
+<footer>Gerado pelo Tanque Cheio, o app de controle do carro.</footer>
+<script>
+const SB_URL='https://fgqpcbmrsqiuhnesnqnv.supabase.co',SB_KEY='sb_publishable_9kDtL_Vcvff2eoS0FqyH8Q_zWpTn1U3';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=(n,d=1)=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fdate=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const today=()=>new Date().toISOString().slice(0,10);
+const monthsBetween=(a,b)=>{if(!a||!b)return 0;return (+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7))+((+b.slice(8,10)-+a.slice(8,10))/30)};
+function falha(t){$('tNome').textContent='Histórico indisponível';$('erroTxt').textContent=t;$('erro').hidden=false}
+(async()=>{
+ const t=new URLSearchParams(location.search).get('t');
+ if(!t)return falha('Este link está incompleto. Peça um novo link a quem enviou.');
+ let r;try{const res=await fetch(SB_URL+'/rest/v1/rpc/historico_ver',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:t})});r=await res.json()}
+ catch(e){return falha('Sem conexão. Tente de novo em instantes.')}
+ if(!r||!r.ok)return falha('Este link foi desligado por quem o criou, ou o carro mudou de dono.');
+ const v=r.v||{},a=r.a||[],g=r.g||[],l=r.l||[],valores=!(r.opcoes&&r.opcoes.valores===false);
+ document.title=(v.nome||v.modelo||'Carro')+' · Histórico · Tanque Cheio';
+ $('tNome').textContent=v.modelo||v.nome||'Carro';
+ $('tSub').textContent=[v.modelo&&v.nome?v.nome:'',v.placa?'Placa '+v.placa:''].filter(Boolean).join(' · ');
+ const kms=[...a.map(x=>+x.km||0),...g.map(x=>+x.km||0),...l.map(x=>+x.uKm||0)],km=Math.max(0,...kms);
+ let base=null,lt=0,tk=0,tl=0;for(const f of a){if(!base){if(f.cheio)base=f;continue}lt+=+f.litros||0;if(f.cheio){if(f.km>base.km&&lt>0){tk+=f.km-base.km;tl+=lt}base=f;lt=0}}
+ const datas=[...a.map(x=>x.data),...g.map(x=>x.data)].filter(Boolean).sort();
+ $('fKm').textContent=km?num(km,0)+' km':'–';$('fCons').textContent=tl?num(tk/tl,1)+' km/l':'–';$('fMan').textContent=String(g.length);$('fDesde').textContent=datas[0]?fdate(datas[0]):'–';
+ $('figs').hidden=false;
+ const gs=[...g].sort((x,y)=>(y.data||'').localeCompare(x.data||''));
+ $('gTab').innerHTML=gs.length?`<table><thead><tr><th>Data</th><th>Serviço</th><th>Km</th>${valores?'<th style="text-align:right">Valor</th>':''}</tr></thead><tbody>${gs.map(x=>`<tr><td>${fdate(x.data)}</td><td><b>${esc(x.desc||x.cat)}</b><div class="muted" style="font-size:13px">${esc(x.cat)}</div></td><td class="n">${x.km?num(x.km,0):'–'}</td>${valores?`<td class="n">${x.valor!=null?brl(x.valor):'–'}</td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="muted">Nenhuma manutenção registrada.</p>';
+ const hoje=today();
+ $('lList').innerHTML=l.length?l.map(x=>{let p=null,txt=[];if(x.km&&x.uKm){const rest=+x.uKm+ +x.km-km;p=Math.max(p??0,(km-x.uKm)/x.km);txt.push(rest>=0?`faltam ${num(rest,0)} km`:`passou ${num(-rest,0)} km`)}
+  if(x.meses&&x.uData){const m=monthsBetween(x.uData,hoje);p=Math.max(p??0,m/x.meses);txt.push(m<=x.meses?`faltam ${num(x.meses-m,0)} meses`:`passou ${num(m-x.meses,0)} meses`)}
+  const cor=p==null?'var(--line)':p>=1?'var(--bad)':p>=.85?'var(--warn)':'var(--ok)';
+  return `<div class="lem"><b>${esc(x.nome)}</b> <span class="muted" style="font-size:14px">${[x.km?'a cada '+num(x.km,0)+' km':'',x.meses?num(x.meses,0)+' meses':''].filter(Boolean).join(' ou ')}</span><div class="track"><i style="width:${p==null?0:Math.min(100,p*100).toFixed(0)}%;background:${cor}"></i></div><div class="muted" style="font-size:14px">${p==null?'Sem registro da última vez':esc(txt.join(' · '))}${x.uData||x.uKm?' · última: '+[x.uData?fdate(x.uData):'',x.uKm?num(x.uKm,0)+' km':''].filter(Boolean).join(', '):''}</div></div>`}).join(''):'<p class="muted">Nenhum lembrete cadastrado.</p>';
+ const as=[...a].sort((x,y)=>(y.km||0)-(x.km||0));
+ $('aTab').innerHTML=as.length?`<table><thead><tr><th>Data</th><th>Km</th><th>Litros</th>${valores?'<th style="text-align:right">Valor</th>':''}</tr></thead><tbody>${as.map(x=>`<tr><td>${fdate(x.data)}</td><td class="n">${num(x.km,0)}</td><td class="n">${num(x.litros,1)} L${x.cheio?'':' (parcial)'}</td>${valores?`<td class="n">${x.total!=null?brl(x.total):'–'}</td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="muted">Nenhum abastecimento registrado.</p>';
+ $('tConsulta').textContent=new Date(r.consultado_em||Date.now()).toLocaleString('pt-BR');
+ $('conteudo').hidden=false;
+})();
+</script>
+</body>
+</html>

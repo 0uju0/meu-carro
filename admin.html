@@ -58,14 +58,14 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
  <div class="wrap">
   <div class="top"><h1>Tanque Cheio · Gestão</h1><div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="btnRefresh">Atualizar</button><button type="button" id="btnSair">Sair</button></div></div>
   <div class="kpis" id="kpis" hidden>
-   <div class="kpi"><b id="kClientes">–</b><span>Clientes cadastrados</span></div>
-   <div class="kpi"><b id="kAtivos">–</b><span>Usaram nos últimos 30 dias</span></div>
-   <div class="kpi"><b id="kNovos">–</b><span>Novos neste mês</span></div>
-   <div class="kpi"><b id="kReg">–</b><span>Registros lançados</span></div>
+   <div class="kpi"><b id="kContas">–</b><span>Contas criadas</span></div>
+   <div class="kpi"><b id="kAssin">–</b><span>Assinantes pagando</span></div>
+   <div class="kpi"><b id="kTeste">–</b><span>Em teste grátis</span></div>
+   <div class="kpi"><b id="kCham">–</b><span>Chamados em aberto</span></div>
   </div>
  </div>
 </header>
-<nav id="nav" hidden aria-label="Seções"><div class="wrap"><a href="#visao">Visão geral</a><a href="#clientes">Clientes</a><a href="#backup">Backup</a><a href="#equipe">Equipe</a></div></nav>
+<nav id="nav" hidden aria-label="Seções"><div class="wrap"><a href="#visao">Visão geral</a><a href="#chamados">Chamados</a><a href="#contas">Contas</a><a href="#clientes">Carros</a><a href="#backup">Backup</a><a href="#equipe">Equipe</a></div></nav>
 
 <style>
 main{padding-block:24px 64px}
@@ -118,15 +118,30 @@ h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px;margin-bottom:10px}
 .scroll{overflow-x:auto}
 </style>
 <section data-v="clientes" aria-labelledby="hC">
- <div class="h2row"><h2 id="hC">Clientes</h2><span class="muted" id="cCount"></span></div>
+ <div class="h2row"><h2 id="hC">Carros</h2><span class="muted" id="cCount"></span></div>
  <div class="tools">
   <input type="search" id="cBusca" placeholder="Buscar por cliente, carro ou placa" aria-label="Buscar clientes">
   <select id="cFil" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="teste">Teste</option><option value="ativo">Ativo</option><option value="pausado">Pausado</option><option value="cancelado">Cancelado</option></select>
   <select id="cOrd" aria-label="Ordenar"><option value="ult">Última atividade</option><option value="novo">Mais recentes</option><option value="nome">Nome</option><option value="gasto">Maior gasto lançado</option></select>
  </div>
  <div class="box" style="padding:4px 6px"><div class="scroll"><table class="tbl">
-  <thead><tr><th>Cliente e carro</th><th>Situação</th><th class="hm">Última atividade</th><th class="hm num">Registros</th><th class="num">Gasto lançado</th></tr></thead>
+  <thead><tr><th>Dono e carro</th><th>Situação</th><th class="hm">Última atividade</th><th class="hm num">Registros</th><th class="num">Gasto lançado</th></tr></thead>
   <tbody id="cBody"></tbody>
+ </table></div></div>
+</section>
+
+<section data-v="chamados" aria-labelledby="hCh">
+ <div class="h2row"><h2 id="hCh">Chamados</h2><span class="muted" id="chCount"></span></div>
+ <div class="tools"><select id="chFil" aria-label="Filtrar chamados"><option value="pend">Abertos e em andamento</option><option value="">Todos</option><option value="resolvido">Resolvidos</option></select></div>
+ <div id="chList"></div>
+</section>
+
+<section data-v="contas" aria-labelledby="hCo">
+ <div class="h2row"><h2 id="hCo">Contas</h2><span class="muted" id="coCount"></span></div>
+ <div class="tools"><input type="search" id="coBusca" placeholder="Buscar por e-mail" aria-label="Buscar contas"><select id="coFil" aria-label="Filtrar por assinatura"><option value="">Todas</option><option value="ativa">Assinantes</option><option value="teste">Em teste</option><option value="atrasada">Pagamento atrasado</option><option value="cancelada">Canceladas</option></select></div>
+ <div class="box" style="padding:4px 6px"><div class="scroll"><table class="tbl">
+  <thead><tr><th>E-mail</th><th>Assinatura</th><th class="hm">Criada em</th><th class="hm">Último acesso</th><th class="num">Carros</th></tr></thead>
+  <tbody id="coBody"></tbody>
  </table></div></div>
 </section>
 
@@ -149,7 +164,7 @@ h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px;margin-bottom:10px}
 <section data-v="equipe" aria-labelledby="hE">
  <div class="h2row"><h2 id="hE">Equipe</h2></div>
  <div class="box"><table class="tbl"><thead><tr><th>Administrador</th><th>Último acesso</th></tr></thead><tbody id="eBody"></tbody></table>
- <p class="muted" style="font-size:14px;margin:12px 0 0">Para adicionar ou remover um administrador, peça ao Claude no projeto Carros. Cada pessoa tem a própria chave, e remover uma chave não afeta as outras.</p></div>
+ <p class="muted" style="font-size:14px;margin:12px 0 0">Para adicionar ou remover um administrador, peça ao Claude no projeto Carros (Tanque Cheio). Cada pessoa tem a própria chave, e remover uma chave não afeta as outras.</p></div>
 </section>
 </main>
 
@@ -208,13 +223,13 @@ const chip=s=>`<span class="chip s-${esc(s in SIT?s:'ativo')}">${esc(SIT[s]||s)}
 const quando=t=>{if(!t)return '–';const d=(Date.now()-Date.parse(t))/864e5;if(d<1/24)return 'agora há pouco';if(d<1)return 'hoje';if(d<2)return 'ontem';if(d<30)return `há ${Math.floor(d)} dias`;const x=new Date(t);return x.toLocaleDateString('pt-BR')};
 const fdate=t=>t?new Date(t).toLocaleDateString('pt-BR'):'–';
 let chave='';try{chave=localStorage.getItem(LK)||''}catch(e){}
-let C=[],R=null,atual=null;
+let C=[],R=null,atual=null,CH=[],CO=[];
 
 const rpc=async(fn,body={})=>{const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_chave:chave,...body})});if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j&&j.erro==='chave')throw new Error('chave');return j};
 const baixar=(nome,txt,tipo)=>{const b=new Blob([txt],{type:tipo||'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
-const views=['visao','clientes','backup','equipe'];
+const views=['visao','chamados','contas','clientes','backup','equipe'];
 const route=()=>{const h=location.hash.slice(1),logado=!!R,v=!logado?'login':views.includes(h)?h:'visao';
  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -226,7 +241,7 @@ const consumo=d=>{const a=[...(d&&d.a||[])].sort((x,y)=>x.km-y.km);let base=null
 function render(){
  if(!R)return;
  $('whoName').textContent='Olá, '+R.nome;
- const k=R.resumo;$('kClientes').textContent=num(k.clientes);$('kAtivos').textContent=num(k.ativos_30d);$('kNovos').textContent=num(k.novos_mes);$('kReg').textContent=num(k.registros);
+ const k=R.resumo;$('kContas').textContent=num(k.contas);$('kAssin').textContent=num(k.assinantes);$('kTeste').textContent=num(k.em_teste);$('kCham').textContent=num(k.chamados_abertos);
  $('vAt').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
  const ms=k.por_mes||[],mx=Math.max(1,...ms.map(m=>m.n));
  $('vMeses').innerHTML=ms.length?ms.map((m,i)=>`<div class="bar"><span>${esc(m.mes)}</span><i style="width:${(m.n/mx*100).toFixed(1)}%"${i===ms.length-1?' class="a"':''}></i><em>${num(m.n)}</em></div>`).join(''):'<p class="muted" style="margin:0">Nenhum cliente ainda.</p>';
@@ -236,7 +251,7 @@ function render(){
  $('vTop').innerHTML=top.length?top.map(c=>`<div class="lan"><span><b>${esc(c.cliente||c.carro.nome||c.carro.modelo||'Sem nome')}</b> <span class="muted">${esc(c.carro.placa||'')}</span></span><span class="muted">${quando(c.atualizado_em)}</span></div>`).join(''):'<p class="muted" style="margin:0">Nada ainda.</p>';
  const at=C.filter(c=>!c.cliente||(c.situacao==='ativo'&&(Date.now()-Date.parse(c.atualizado_em))/864e5>30));
  $('vAten').innerHTML=at.length?at.slice(0,6).map(c=>`<div class="lan"><button type="button" class="g" data-id="${esc(c.id)}" style="min-height:32px;padding:0;text-align:left">${esc(c.cliente||c.carro.nome||c.carro.modelo||'Sem nome')}</button><span class="muted">${!c.cliente?'sem cadastro':'parado há '+Math.floor((Date.now()-Date.parse(c.atualizado_em))/864e5)+' dias'}</span></div>`).join(''):'<p class="muted" style="margin:0">Tudo em ordem.</p>';
- lista();
+ lista();chamados();contas();
  $('eBody').innerHTML=(R.admins||[]).map(a=>`<tr><td class="n">${esc(a.nome)}</td><td>${a.ultimo_acesso?quando(a.ultimo_acesso):'nunca'}</td></tr>`).join('');
 }
 function lista(){
@@ -248,7 +263,18 @@ function lista(){
 }
 ['cBusca','cFil','cOrd'].forEach(id=>$(id).addEventListener('input',lista));
 
-async function carregar(){const [r,c]=await Promise.all([rpc('admin_resumo'),rpc('admin_clientes')]);R=r;C=c||[];route();render()}
+async function carregar(){const [r,c,ch,co]=await Promise.all([rpc('admin_resumo'),rpc('admin_clientes'),rpc('admin_chamados'),rpc('admin_contas')]);R=r;C=c||[];CH=Array.isArray(ch)?ch:[];CO=Array.isArray(co)?co:[];route();render()}
+const TIPO={problema:'Problema no app',reclamacao:'Reclamação',sugestao:'Sugestão',outro:'Outro'},STC={aberto:'Aberto',andamento:'Em andamento',resolvido:'Resolvido'},ASS={ativa:'Assinante',teste:'Teste',atrasada:'Atrasada',cancelada:'Cancelada'};
+const chipCh=s=>`<span class="chip ${s==='resolvido'?'s-ativo':s==='andamento'?'s-teste':'s-pausado'}">${esc(STC[s]||s)}</span>`;
+function chamados(){const f=$('chFil').value,l=CH.filter(c=>f==='pend'?c.status!=='resolvido':!f||c.status===f);
+ $('chCount').textContent=`${l.length} de ${CH.length}`;
+ $('chList').innerHTML=l.length?l.map(c=>`<div class="box" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(TIPO[c.tipo]||c.tipo)}</b>${chipCh(c.status)}</div><div class="muted" style="font-size:14px;margin:2px 0 8px">${esc(c.email||'')} · ${quando(c.criado_em)}${c.carro?' · '+esc(c.carro):''}</div><p style="margin:0 0 10px;white-space:pre-wrap">${esc(c.mensagem)}</p><div class="f2"><label>Situação<select data-ch-st="${c.id}">${Object.entries(STC).map(([k,v])=>`<option value="${k}"${k===c.status?' selected':''}>${v}</option>`).join('')}</select></label><label class="w">Resposta para o cliente (aparece no app dele)<textarea rows="2" data-ch-rs="${c.id}">${esc(c.resposta||'')}</textarea></label><div class="acts w"><button type="button" class="p" data-ch-salvar="${c.id}">Salvar resposta</button><span class="muted" data-ch-ok="${c.id}" style="align-self:center;font-size:14px"></span></div></div></div>`).join(''):'<p class="muted">Nenhum chamado aqui.</p>'}
+function contas(){const q=$('coBusca').value.trim().toLowerCase(),f=$('coFil').value,l=CO.filter(c=>(!q||String(c.email).toLowerCase().includes(q))&&(!f||(f==='teste'?c.status==='teste'&&c.ativa:c.status===f)));
+ $('coCount').textContent=`${l.length} de ${CO.length}`;
+ $('coBody').innerHTML=l.length?l.map(c=>`<tr><td class="n">${esc(c.email)}</td><td>${chip(c.status==='ativa'?'ativo':c.status==='teste'?(c.ativa?'teste':'cancelado'):c.status==='atrasada'?'pausado':'cancelado').replace(/>[^<]*</,'>'+esc(c.status==='teste'&&!c.ativa?'Teste vencido':ASS[c.status]||c.status)+'<')}</td><td class="hm">${fdate(c.criado_em)}</td><td class="hm">${quando(c.ultimo_login)}</td><td class="num">${num(c.carros)}</td></tr>`).join(''):`<tr><td colspan="5" class="muted" style="padding:20px">Nenhuma conta.</td></tr>`}
+$('chFil').addEventListener('input',chamados);$('coBusca').addEventListener('input',contas);$('coFil').addEventListener('input',contas);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ch-salvar]');if(!b)return;const id=b.dataset.chSalvar,st=document.querySelector(`[data-ch-st="${id}"]`).value,rs=document.querySelector(`[data-ch-rs="${id}"]`).value.trim(),ok=document.querySelector(`[data-ch-ok="${id}"]`);
+ b.disabled=true;try{await rpc('admin_chamado_responder',{p_id:+id,p_status:st,p_resposta:rs});const c=CH.find(x=>String(x.id)===id);if(c){c.status=st;c.resposta=rs}ok.textContent='Salvo';R.resumo.chamados_abertos=CH.filter(x=>x.status!=='resolvido').length;$('kCham').textContent=num(R.resumo.chamados_abertos)}catch(x){ok.textContent='Não salvou. Tente de novo.'}b.disabled=false});
 
 $('lForm').addEventListener('submit',async e=>{e.preventDefault();const err=$('lErr');err.textContent='';chave=$('l-chave').value.trim();if(!chave)return err.textContent='Digite a sua chave.';
  $('lBtn').disabled=true;try{await carregar();try{if($('l-lembrar').checked)localStorage.setItem(LK,chave)}catch(x){}$('l-chave').value='';if(!location.hash)location.hash='visao'}

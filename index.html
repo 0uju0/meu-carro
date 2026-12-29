@@ -2,43 +2,54 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tanque Cheio</title>
-<meta name="claude:search" content="Aplicativo pessoal de controle de carro: registre abastecimentos com quilometragem e veja o consumo médio em km/l, lance gastos de manutenção e peças por categoria e acompanhe lembretes de manutenção por km ou tempo. Painel com mostrador de consumo, custo por km e gastos do mês. Os dados ficam no navegador de quem usa, com backup em arquivo.">
+<meta name="description" content="Controle do seu carro: consumo real em km/l, gastos, lembretes de manutenção com aviso no celular, oficinas por perto e histórico para vender.">
+<meta name="theme-color" content="#0f3b55">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tanque Cheio">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1114);--ink:light-dark(#14181b,#edf1f3);--mute:light-dark(#5a6670,#98a5af);--line:light-dark(#e3e7ea,#232b31);--card:light-dark(#f3f5f7,#151c21);--hero:light-dark(#0f3b55,#0a2638);--pri:light-dark(#0f5a82,#6cc0ea);--acc:#ff5a1f;--ok:light-dark(#1b8a4b,#4cc77f);--warn:light-dark(#b45309,#f0a54a);--bad:light-dark(#c62828,#ff6b6b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:700}
+a{color:var(--pri)}
 .wrap{max-width:1100px;margin:0 auto;padding-inline:max(16px,4vw)}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 16px;font-weight:600}
 button.p{background:var(--acc);border-color:var(--acc);color:#fff}
 button.g{border-color:transparent;background:transparent}
+button.d{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+button:disabled{opacity:.6;cursor:wait}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
 label{display:block;font-size:14px;color:var(--mute);font-weight:500}
 label>input,label>select,label>textarea{margin-top:4px}
 .err{color:var(--bad);font-size:14px;min-height:1em;margin:6px 0 0}
 .muted{color:var(--mute)}
+.small{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
-#hero{background:var(--hero);color:#fff;padding-block:22px 28px}
-#hero .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-#hero h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+#hero{background:var(--hero);color:#fff;padding-block:calc(18px + env(safe-area-inset-top)) 26px}
+#hero .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#hero .brand{display:flex;align-items:center;gap:8px;font:700 15px Outfit,sans-serif;color:#b9d3e2;margin-bottom:8px}
+#hero h1{font-size:clamp(28px,6vw,44px);font-weight:800}
 #hero .sub{color:#b9d3e2;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#carSel{width:auto;min-height:38px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;font-weight:600}
+#carSel option{color:#14181b}
 .pill{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
 .pill:empty{display:none}
-.pill.ok::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4cc77f;margin-right:6px}
-.pill.wait::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f0a54a;margin-right:6px}
+.pill.ok::before,.pill.wait::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4cc77f;margin-right:6px}
+.pill.wait::before{background:#f0a54a}
 #hero .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:16px}
 #gauge{width:100%;max-width:420px;display:block}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -46,36 +57,15 @@ label>input,label>select,label>textarea{margin-top:4px}
 .fig b{display:block;font-family:Outfit,sans-serif;font-size:clamp(22px,4vw,30px);font-weight:700;line-height:1.1}
 .fig span{font-size:13px;color:#b9d3e2}
 @media(max-width:640px){#hero .grid{grid-template-columns:minmax(0,1fr)}#gauge{margin:0 auto}}
-</style>
-<header id="hero">
- <div class="wrap">
-  <div class="top"><h1 id="vName">Tanque Cheio</h1><div class="sub"><span id="vSub">Cadastre seu carro em Ajustes</span> <span id="sync" class="pill" role="status"></span></div></div>
-  <div class="grid">
-   <svg id="gauge" viewBox="0 0 240 145" role="img" aria-label="Consumo médio"></svg>
-   <div class="figs">
-    <div class="fig"><b id="fLast">–</b><span>Último consumo</span></div>
-    <div class="fig"><b id="fCkm">–</b><span>Custo de combustível por km</span></div>
-    <div class="fig"><b id="fMes">–</b><span>Gasto total no mês</span></div>
-    <div class="fig"><b id="fKm">–</b><span>Odômetro atual</span></div>
-   </div>
-  </div>
- </div>
-</header>
+#hero.slim .grid{display:none}
 
-<style>
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 14px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+nav .wrap{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 13px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
 nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
-#banner{display:none;background:light-dark(#fff1ea,#2a1710);color:var(--ink);font-size:14px}
+#banner{background:light-dark(#fff1ea,#2a1710);color:var(--ink);font-size:14px}
 #banner .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:8px}
-</style>
-<nav aria-label="Seções" id="nav"><div class="wrap">
- <a href="#painel">Painel</a><a href="#abastecer">Abastecer</a><a href="#gastos">Gastos</a><a href="#manutencao">Manutenção</a><a href="#ajustes">Ajustes</a>
-</div></nav>
-<div id="banner"><div class="wrap"><span id="bannerTxt"></span><button class="g" id="bannerBtn" type="button"></button></div></div>
 
-<style>
 main{padding-block:24px 64px}
 section[data-v]{display:none}
 section[data-v].on{display:block}
@@ -91,38 +81,135 @@ h3{font-size:19px;margin-bottom:10px}
 .bar em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:28px 20px;text-align:center}
 .empty p{margin:6px 0 14px;color:var(--mute)}
+.code{font-family:Outfit,system-ui,sans-serif;font-size:clamp(22px,6vw,32px);font-weight:700;letter-spacing:.04em;background:var(--bg);border:2px dashed var(--acc);border-radius:12px;padding:12px 16px;text-align:center;margin:10px 0;overflow-wrap:anywhere}
+.codein{text-transform:uppercase;font-family:Outfit,system-ui,sans-serif;font-size:20px;letter-spacing:.06em}
+form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+form.f .w{grid-column:1/-1}
+@media(max-width:520px){form.f{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:15px}
+.chk input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--acc);flex:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.list{margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .t{font-weight:600}
+.row .d{font-size:14px;color:var(--mute)}
+.row .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.row .b{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.row .b button,.mini{min-height:36px;font-size:14px;padding:0 10px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--pri);margin-left:6px}
+.calc{font-size:14px;color:var(--mute)}
+.lem{padding:12px 0;border-bottom:1px solid var(--line)}
+.lem .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.track{height:10px;border-radius:5px;background:var(--line);margin:8px 0 6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px}
+.stack{display:grid;gap:18px;align-content:start}
+.plan{border:2px solid var(--acc);border-radius:16px;padding:20px;background:var(--bg);max-width:460px}
+.plan .preco{font:800 40px Outfit,sans-serif}
+.plan ul{margin:10px 0 16px;padding-left:20px}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.st-aberto{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.st-andamento{background:color-mix(in srgb,var(--pri) 15%,transparent);color:var(--pri)}
+.st-resolvido{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+#map{height:min(60vh,460px);border-radius:14px;z-index:1;background:var(--card)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chips button{min-height:36px;font-size:14px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.lugar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lugar .acts{grid-column:1/-1}
+.lugar a{font-size:14px;font-weight:600}
+#login .hero2{max-width:560px;margin:10px auto 0}
+#login h2{font-size:clamp(28px,6vw,40px);margin-bottom:8px}
+#ask{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:10px;align-items:center;z-index:999;max-width:calc(100% - 32px);font-size:15px}
+#toast button{background:transparent;color:var(--acc);border:0}
+footer{padding:24px 0 40px;font-size:13px;color:var(--mute);text-align:center}
 </style>
-<main class="wrap">
+</head>
+<body>
 
-<style>
-.code{font-family:Outfit,system-ui,sans-serif;font-size:clamp(24px,6vw,34px);font-weight:700;letter-spacing:.04em;background:var(--bg);border:2px dashed var(--acc);border-radius:12px;padding:12px 16px;text-align:center;margin:10px 0;overflow-wrap:anywhere}
-#e-cod{text-transform:uppercase;font-family:Outfit,system-ui,sans-serif;font-size:20px;letter-spacing:.06em}
-</style>
-<section data-v="entrar" aria-labelledby="hEn">
- <div class="h2row"><h2 id="hEn">Seus dados na nuvem</h2></div>
- <p class="muted" style="max-width:62ch;margin:0 0 18px">Sem cadastro e sem senha: você recebe um código pessoal. Com ele, seus dados ficam guardados na nuvem e abrem em qualquer celular ou computador.</p>
- <div class="cols">
-  <div class="box">
-   <h3>Primeira vez</h3>
-   <p class="muted" style="margin:0 0 12px;font-size:15px">Crie seu código. Se este aparelho já tiver dados do app, eles vão junto para a nuvem.</p>
-   <button class="p" type="button" id="eNovo">Criar meu código</button>
-   <p class="err" id="eNovoErr" role="alert"></p>
-   <div id="eNovoOk" hidden>
-    <p style="margin:14px 0 0;font-weight:600">Este é o seu código. Guarde num lugar seguro:</p>
-    <div class="code" id="eCodigo"></div>
-    <p class="muted" style="margin:0 0 12px;font-size:14px">Quem tiver esse código vê e altera os dados. Se perder, não há como recuperar.</p>
-    <div class="acts"><button type="button" id="eCopiar">Copiar código</button><button class="p" type="button" id="eContinuar">Já guardei, continuar</button></div>
+<header id="hero" class="slim">
+ <div class="wrap">
+  <div class="brand"><svg width="22" height="14" viewBox="0 0 240 145" aria-hidden="true"><path d="M24 128A96 96 0 0 1 216 128" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="18" stroke-linecap="round"/><path d="M24 128A96 96 0 0 1 216 128" fill="none" stroke="#ff5a1f" stroke-width="18" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset=".22"/></svg>Tanque Cheio</div>
+  <div class="top"><h1 id="vName">Tanque Cheio</h1><div class="sub"><select id="carSel" aria-label="Escolher carro" hidden></select><span id="vSub"></span> <span id="sync" class="pill" role="status"></span></div></div>
+  <div class="grid">
+   <svg id="gauge" viewBox="0 0 240 145" role="img" aria-label="Consumo médio"></svg>
+   <div class="figs">
+    <div class="fig"><b id="fLast">–</b><span>Último consumo</span></div>
+    <div class="fig"><b id="fCkm">–</b><span>Custo de combustível por km</span></div>
+    <div class="fig"><b id="fMes">–</b><span>Gasto total no mês</span></div>
+    <div class="fig"><b id="fKm">–</b><span>Odômetro atual</span></div>
    </div>
   </div>
+ </div>
+</header>
+
+<nav aria-label="Seções" id="nav" hidden><div class="wrap">
+ <a href="#painel">Painel</a><a href="#abastecer">Abastecer</a><a href="#gastos">Gastos</a><a href="#manutencao">Manutenção</a><a href="#mapa">Mapa</a><a href="#mais">Mais</a>
+</div></nav>
+<div id="banner" hidden><div class="wrap"><span id="bannerTxt"></span><button class="g" id="bannerBtn" type="button"></button></div></div>
+
+<main class="wrap">
+
+<section data-v="carregando" class="on"><p class="muted">Carregando…</p></section>
+
+<section data-v="login" id="login">
+ <div class="hero2">
+  <h2>Seu carro sob controle</h2>
+  <p class="muted" style="margin:0 0 20px">Consumo real em km/l, gastos, lembretes de manutenção com aviso no celular, oficinas por perto e um histórico pronto para mostrar na hora de vender.</p>
   <div class="box">
-   <h3>Já tenho um código</h3>
-   <form id="eForm" novalidate>
-    <label>Código pessoal<input type="text" id="e-cod" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24"></label>
-    <p class="err" id="eErr" role="alert"></p>
-    <button class="p" type="submit" id="eEntrar">Entrar</button>
+   <form id="lEmailF" novalidate>
+    <label>Seu e-mail<input type="email" id="lEmail" autocomplete="email" inputmode="email" placeholder="voce@email.com"></label>
+    <p class="err" id="lErr" role="alert"></p>
+    <button class="p" type="submit" id="lEnviar">Receber código de acesso</button>
+    <p class="muted small" style="margin:12px 0 0">Sem senha: enviamos um código de acesso para o seu e-mail. Novos usuários têm 7 dias grátis.</p>
+   </form>
+   <form id="lCodF" novalidate hidden>
+    <p style="margin:0 0 10px">Enviamos um e-mail para <b id="lEmailTxt"></b>. Digite aqui o código de acesso que veio nele, ou toque no link do e-mail. Confira também o spam.</p>
+    <label>Código recebido<input type="text" id="lCod" inputmode="numeric" autocomplete="one-time-code" maxlength="8" class="codein" placeholder="000000"></label>
+    <p class="err" id="lCodErr" role="alert"></p>
+    <div class="acts"><button class="p" type="submit" id="lEntrar">Entrar</button><button type="button" class="g" id="lTrocar">Usar outro e-mail</button><button type="button" class="g" id="lReenviar">Reenviar código</button></div>
+   </form>
+  </div>
+  <p class="muted small" style="margin:14px 0">Ao entrar você concorda com os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a>.</p>
+  <button type="button" class="demoBtn">Ver o app com dados de exemplo</button>
+ </div>
+</section>
+
+<section data-v="semcarro" aria-labelledby="hSc">
+ <div class="h2row"><h2 id="hSc">Adicione seu carro</h2></div>
+ <div class="cols">
+  <div class="box">
+   <h3>Cadastrar um carro novo</h3>
+   <p class="muted small" style="margin:0 0 12px">O carro ganha um código único. Com ele, a família pode acompanhar o mesmo carro, e na venda o novo dono recebe todo o histórico.</p>
+   <label class="chk" id="scImpWrap" hidden><input type="checkbox" id="scImp" checked>Levar os dados que já estão neste aparelho</label>
+   <button class="p" type="button" id="scCriar">Cadastrar meu carro</button>
+   <p class="err" id="scErr" role="alert"></p>
+  </div>
+  <div class="box">
+   <h3>Tenho o código do carro</h3>
+   <p class="muted small" style="margin:0 0 12px">Comprou um carro que já usava o Tanque Cheio, ou vai acompanhar o carro de alguém da família? Digite o código.</p>
+   <form id="scEntrarF" novalidate>
+    <label>Código do carro<input type="text" id="scCod" class="codein" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24"></label>
+    <p class="err" id="scCodErr" role="alert"></p>
+    <button class="p" type="submit">Adicionar carro</button>
    </form>
   </div>
  </div>
+ <p style="margin-top:18px" class="acts"><button type="button" id="scVoltar" hidden>Voltar para meu carro</button><button type="button" class="demoBtn">Ver o app com dados de exemplo</button><button type="button" class="g" id="scSair">Sair da conta</button></p>
+</section>
+
+<section data-v="assinar" aria-labelledby="hAs">
+ <div class="h2row"><h2 id="hAs">Assinatura</h2></div>
+ <p class="muted" id="asTxt" style="max-width:62ch;margin:0 0 18px"></p>
+ <div class="plan" id="asPlan">
+  <h3>Tanque Cheio completo</h3>
+  <div class="preco"><span id="asPreco"></span><span class="muted" style="font:500 18px Inter">/mês</span></div>
+  <ul class="muted"><li>Carros, família e histórico na nuvem</li><li>Lembretes com notificação no celular</li><li>Mapa de oficinas e serviços por perto</li><li>Histórico para mostrar ao comprador</li><li>Cancele quando quiser</li></ul>
+  <button class="p" type="button" id="asBtn">Assinar com cartão</button>
+  <p class="err" id="asErr" role="alert"></p>
+  <p class="muted small" style="margin:8px 0 0">Pagamento seguro processado pela Stripe. Os dados do cartão não passam pelo Tanque Cheio.</p>
+ </div>
+ <p style="margin-top:18px" class="acts"><button type="button" id="asVoltar" hidden>Abrir outro carro</button><button type="button" class="g" id="asSair">Sair da conta</button></p>
 </section>
 
 <section data-v="painel" aria-labelledby="hPainel">
@@ -131,7 +218,6 @@ h3{font-size:19px;margin-bottom:10px}
   <h3>Comece pelo primeiro abastecimento</h3>
   <p>Encha o tanque, anote o odômetro e registre. A partir do segundo tanque cheio, o consumo aparece aqui.</p>
   <button class="p" type="button" id="goFuel">Registrar abastecimento</button>
-  <button type="button" id="loadDemo">Ver com dados de exemplo</button>
  </div>
  <div class="cols" id="pFull">
   <div class="box"><h3>Consumo por tanque (km/l)</h3><div id="pCons"></div></div>
@@ -141,23 +227,6 @@ h3{font-size:19px;margin-bottom:10px}
  </div>
 </section>
 
-<style>
-form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
-form.f .w{grid-column:1/-1}
-@media(max-width:520px){form.f{grid-template-columns:minmax(0,1fr)}}
-.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:15px}
-.chk input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--acc)}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
-.list{margin-top:8px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.row .t{font-weight:600}
-.row .d{font-size:14px;color:var(--mute)}
-.row .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-.row .b{grid-column:1/-1;display:flex;gap:6px}
-.row .b button{min-height:36px;font-size:14px;padding:0 10px}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--card);color:var(--pri);margin-left:6px}
-.calc{font-size:14px;color:var(--mute)}
-</style>
 <section data-v="abastecer" aria-labelledby="hAb">
  <div class="h2row"><h2 id="hAb">Abastecer</h2><span class="muted">Anote o odômetro toda vez que abastecer</span></div>
  <div class="cols">
@@ -172,7 +241,7 @@ form.f .w{grid-column:1/-1}
     <label>Combustível<select id="fa-tipo"><option>Gasolina</option><option>Etanol</option><option>Diesel</option><option>GNV</option></select></label>
     <label class="w">Posto (opcional)<input type="text" id="fa-posto" maxlength="60"></label>
     <label class="chk w"><input type="checkbox" id="fa-cheio" checked>Completei o tanque</label>
-    <p class="calc w" id="fCalc">Preencha dois entre litros, preço e total que o terceiro é calculado.</p>
+    <p class="calc w">Preencha dois entre litros, preço e total que o terceiro é calculado.</p>
     <p class="err w" id="fErr" role="alert"></p>
     <div class="acts w"><button class="p" type="submit" id="fSave">Salvar abastecimento</button><button type="button" id="fCancel" hidden>Cancelar edição</button></div>
    </form>
@@ -209,16 +278,11 @@ form.f .w{grid-column:1/-1}
  </div>
 </section>
 
-<style>
-.lem{padding:12px 0;border-bottom:1px solid var(--line)}
-.lem .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.track{height:10px;border-radius:5px;background:var(--line);margin:8px 0 6px;overflow:hidden}
-.track i{display:block;height:100%;border-radius:5px}
-</style>
 <section data-v="manutencao" aria-labelledby="hMa">
  <div class="h2row"><h2 id="hMa">Manutenção</h2><span class="muted">Lembretes por quilometragem ou tempo</span></div>
  <div class="cols">
-  <div class="box"><h3>Lembretes</h3><div id="lList"></div></div>
+  <div class="box"><h3>Lembretes</h3><div id="lList"></div>
+   <p class="muted small" id="lNotif" style="margin:12px 0 0"></p></div>
   <div class="box">
    <h3>Novo lembrete</h3>
    <form class="f" id="lForm" novalidate>
@@ -227,57 +291,136 @@ form.f .w{grid-column:1/-1}
     <label>Ou a cada (meses)<input type="number" id="le-mes" inputmode="numeric" min="0" step="1" placeholder="6"></label>
     <label>Última vez (km)<input type="number" id="le-ukm" inputmode="numeric" min="0" step="1"></label>
     <label>Última vez (data)<input type="date" id="le-udata"></label>
-    <p class="err w" id="lErr" role="alert"></p>
+    <p class="err w" id="leErr" role="alert"></p>
     <div class="acts w"><button class="p" type="submit">Adicionar lembrete</button></div>
    </form>
   </div>
  </div>
 </section>
 
-<section data-v="ajustes" aria-labelledby="hAj">
- <div class="h2row"><h2 id="hAj">Ajustes</h2></div>
+<section data-v="mapa" aria-labelledby="hMp">
+ <div class="h2row"><h2 id="hMp">Perto de você</h2><span class="muted" id="mpInfo"></span></div>
+ <div class="chips" id="mpCats"></div>
+ <div class="acts" style="margin-bottom:12px;align-items:end">
+  <label style="flex:0 0 auto">Raio<select id="mpRaio" style="width:auto"><option value="2000">2 km</option><option value="5000" selected>5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select></label>
+  <form id="mpBuscaF" style="display:flex;gap:8px;flex:1 1 260px;align-items:end" novalidate><label style="flex:1">Ou busque uma cidade ou bairro<input type="search" id="mpBusca" placeholder="Serra, ES"></label><button type="submit">Buscar</button></form>
+  <button type="button" id="mpLocal">Usar minha localização</button>
+ </div>
+ <div id="map" role="region" aria-label="Mapa de oficinas e serviços"></div>
+ <p class="err" id="mpErr" role="alert"></p>
+ <div id="mpList" class="list"></div>
+ <p class="muted small">Dados do mapa: © colaboradores do OpenStreetMap. Endereços e telefones podem estar desatualizados; confirme antes de ir.</p>
+</section>
+
+<section data-v="mais" aria-labelledby="hMais">
+ <div class="h2row"><h2 id="hMais">Mais</h2></div>
  <div class="cols">
-  <div class="box">
-   <h3>Seu carro</h3>
-   <form class="f" id="vForm" novalidate>
-    <label class="w">Apelido<input type="text" id="v-nome" maxlength="40" placeholder="Palio do dia a dia"></label>
-    <label class="w">Modelo<input type="text" id="v-modelo" maxlength="60" placeholder="Fiat Palio EDX 1.0 1997"></label>
-    <label>Placa<input type="text" id="v-placa" maxlength="10"></label>
-    <label>Tanque (litros)<input type="number" id="v-tanque" inputmode="numeric" min="0" step="1"></label>
-    <div class="acts w"><button class="p" type="submit">Salvar dados do carro</button><span class="muted" id="vOk" role="status"></span></div>
-   </form>
+  <div class="stack">
+   <div class="box">
+    <h3>Dados do carro</h3>
+    <form class="f" id="vForm" novalidate>
+     <label class="w">Apelido<input type="text" id="v-nome" maxlength="40" placeholder="Palio do dia a dia"></label>
+     <label class="w">Modelo<input type="text" id="v-modelo" maxlength="60" placeholder="Fiat Palio EDX 1.0 1997"></label>
+     <label>Placa<input type="text" id="v-placa" maxlength="10"></label>
+     <label>Tanque (litros)<input type="number" id="v-tanque" inputmode="numeric" min="0" step="1"></label>
+     <div class="acts w"><button class="p" type="submit">Salvar dados do carro</button><span class="muted" id="vOk" role="status"></span></div>
+    </form>
+   </div>
+   <div class="box" id="bxCodigo">
+    <h3>Código do carro</h3>
+    <p class="muted small" style="margin:0 0 8px">Quem tiver este código e uma conta no Tanque Cheio vê e edita este carro. Passe para alguém da família, ou para o comprador na hora da venda.</p>
+    <div class="code" id="mCod">—</div>
+    <div class="acts"><button type="button" id="mCodVer">Mostrar</button><button type="button" id="mCodCopy">Copiar</button><button type="button" id="mCodShare">Enviar</button><button type="button" class="g" id="mCodNovo" hidden>Gerar código novo</button></div>
+   </div>
+   <div class="box">
+    <h3>Quem tem acesso</h3>
+    <div id="mMembros"></div>
+    <p class="muted small" style="margin:10px 0 0">Para dar acesso a alguém, envie o código do carro. A pessoa cria a conta dela e digita o código.</p>
+    <div class="acts" style="margin-top:8px"><button type="button" class="g" id="mSairCarro">Deixar de acompanhar este carro</button></div>
+   </div>
+   <div class="box">
+    <h3>Histórico para venda</h3>
+    <p class="muted small" style="margin:0 0 8px">Crie um link só de leitura com as manutenções, a quilometragem e o consumo, para mostrar a quem vai comprar.</p>
+    <label class="chk"><input type="checkbox" id="hPlaca">Mostrar a placa</label>
+    <label class="chk"><input type="checkbox" id="hValores" checked>Mostrar os valores gastos</label>
+    <button type="button" class="p" id="hCriar">Criar link do histórico</button>
+    <div id="hLinks" class="list"></div>
+   </div>
+   <div class="box" id="bxVenda" hidden>
+    <h3>Vendi este carro</h3>
+    <p class="muted small" style="margin:0 0 10px">Você e a família perdem o acesso, os links do histórico são desligados e sai um código novo para entregar ao comprador. Ele adiciona o código na conta dele e recebe todo o histórico.</p>
+    <button type="button" class="d" id="vdBtn">Vendi este carro</button>
+    <div id="vdOk" hidden><p style="margin:14px 0 0;font-weight:600">Entregue este código ao comprador:</p><div class="code" id="vdCod"></div><div class="acts"><button type="button" id="vdCopy">Copiar</button><button type="button" id="vdShare">Enviar</button><button type="button" class="p" id="vdFim">Pronto</button></div></div>
+   </div>
   </div>
-  <div class="box">
-   <h3>Seu acesso</h3>
-   <p class="muted" style="margin:0 0 8px;font-size:15px">Use este código para abrir seus dados em outro aparelho.</p>
-   <div class="code" id="aCod">••••-••••-••••-••••</div>
-   <div class="acts"><button type="button" id="aVer">Mostrar código</button><button type="button" id="aCopy">Copiar</button><button type="button" class="g" id="aSair">Sair deste aparelho</button></div>
-   <p class="muted" id="aInfo" role="status" style="font-size:14px"></p>
-  </div>
-  <div class="box">
-   <h3>Backup</h3>
-   <p class="muted" style="margin:0 0 12px;font-size:15px">Seus dados já ficam na nuvem. O backup em arquivo é uma cópia extra, para guardar onde você quiser.</p>
-   <div class="acts"><button type="button" id="bDown" hidden>Baixar arquivo de backup</button><button type="button" id="bCopy">Copiar backup</button></div>
-   <p class="muted" id="bInfo" role="status" style="font-size:14px"></p>
-   <label style="margin-top:14px">Restaurar: escolha o arquivo de backup<input type="file" id="bFile" accept=".json,application/json,text/plain"></label>
-   <label style="margin-top:10px">ou cole o texto do backup<textarea id="bText" rows="3"></textarea></label>
-   <p class="err" id="bErr" role="alert"></p>
-   <div class="acts"><button type="button" id="bImp">Restaurar backup</button><button type="button" id="bWipe">Apagar todos os dados</button></div>
-   <div id="bAsk" hidden style="margin-top:12px" class="box"><p id="bAskTxt" style="margin:0 0 10px"></p><div class="acts"><button class="p" type="button" id="bYes">Confirmar</button><button type="button" id="bNo">Cancelar</button></div></div>
+  <div class="stack">
+   <div class="box">
+    <h3>Seus carros</h3>
+    <div id="mCarros" class="list"></div>
+    <div class="acts" style="margin-top:10px"><button type="button" id="mAddCarro">Adicionar carro</button></div>
+   </div>
+   <div class="box">
+    <h3>Assinatura</h3>
+    <p id="mAss" style="margin:0 0 10px"></p>
+    <div class="acts"><button type="button" class="p" id="mAssinar" hidden>Assinar</button><button type="button" id="mPortal" hidden>Gerenciar cartão e assinatura</button></div>
+    <p class="err" id="mAssErr" role="alert"></p>
+   </div>
+   <div class="box">
+    <h3>Notificações</h3>
+    <p class="muted small" id="nTxt" style="margin:0 0 10px"></p>
+    <div class="acts"><button type="button" class="p" id="nAtivar">Ativar notificações</button><button type="button" class="g" id="nDesativar" hidden>Desativar neste aparelho</button><button type="button" id="nInstalar" hidden>Instalar o app</button><button type="button" class="g" id="nTeste" hidden>Enviar notificação de teste</button></div>
+   </div>
+   <div class="box">
+    <h3>Ajuda, problemas e reclamações</h3>
+    <form id="cForm" novalidate>
+     <label>Assunto<select id="c-tipo"><option value="problema">Problema no app</option><option value="reclamacao">Reclamação</option><option value="sugestao">Sugestão</option><option value="outro">Outro</option></select></label>
+     <label style="margin-top:10px">Conte o que aconteceu<textarea id="c-msg" rows="4" maxlength="3000"></textarea></label>
+     <p class="err" id="cErr" role="alert"></p>
+     <button class="p" type="submit">Enviar</button>
+    </form>
+    <div id="cList" class="list"></div>
+   </div>
+   <div class="box">
+    <h3>Backup</h3>
+    <p class="muted" style="margin:0 0 12px;font-size:15px">Seus dados ficam na nuvem. O backup em arquivo é uma cópia extra deste carro.</p>
+    <div class="acts"><button type="button" id="bCopy">Copiar backup</button><button type="button" id="bDown">Baixar arquivo</button></div>
+    <p class="muted" id="bInfo" role="status" style="font-size:14px"></p>
+    <label style="margin-top:14px">Restaurar: escolha o arquivo de backup<input type="file" id="bFile" accept=".json,application/json,text/plain"></label>
+    <label style="margin-top:10px">ou cole o texto do backup<textarea id="bText" rows="3"></textarea></label>
+    <p class="err" id="bErr" role="alert"></p>
+    <div class="acts"><button type="button" id="bImp">Restaurar backup</button><button type="button" class="d" id="bWipe">Apagar dados deste carro</button></div>
+   </div>
+   <div class="box">
+    <h3>Conta</h3>
+    <p class="muted small" style="margin:0 0 10px" id="mEmail"></p>
+    <p class="muted small" style="margin:0 0 10px">Este aparelho continua conectado. Você só precisa entrar de novo se sair da conta, desinstalar o app ou limpar os dados do navegador.</p>
+    <div class="acts"><button type="button" id="mSair">Sair da conta</button></div>
+    <h3 style="margin:18px 0 6px;font-size:16px">Seus dados (LGPD)</h3>
+    <p class="muted small" style="margin:0 0 10px">Você pode baixar uma cópia de tudo o que o Tanque Cheio guarda sobre você, ou excluir a sua conta e os seus dados.</p>
+    <div class="acts"><button type="button" id="mMeusDados">Baixar meus dados</button><button type="button" class="d" id="mExcluir">Excluir minha conta</button></div>
+    <p class="err" id="mLgpdErr" role="alert"></p>
+    <p class="muted small" style="margin:12px 0 0"><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade e LGPD</a></p>
+   </div>
   </div>
  </div>
 </section>
 </main>
 
-<style>
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:10px;align-items:center;z-index:9;max-width:calc(100% - 32px);font-size:15px}
-#toast button{background:transparent;color:var(--acc);border:0}
-</style>
+<div id="ask" hidden>
+ <div class="box" style="background:var(--bg);max-width:440px;width:100%" role="dialog" aria-modal="true" aria-labelledby="askTxt">
+  <p id="askTxt" style="margin:0 0 12px"></p>
+  <input type="text" id="askIn" hidden aria-label="Confirmação">
+  <div class="acts" style="margin-top:12px"><button class="p" type="button" id="askYes">Confirmar</button><button type="button" id="askNo">Cancelar</button></div>
+ </div>
+</div>
 <div id="toast" role="status"><span id="tTxt"></span><button type="button" id="tUndo">Desfazer</button></div>
+<footer class="wrap">Tanque Cheio · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></footer>
 
-<script>
-{
-const K='meu-carro.v1';
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SB_URL='https://fgqpcbmrsqiuhnesnqnv.supabase.co',SB_KEY='sb_publishable_9kDtL_Vcvff2eoS0FqyH8Q_zWpTn1U3',PRECO='R$ 14,90';
+const sb=createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'tanque-cheio.auth'}});
+const LEGACY='meu-carro.v1',SELK='tanque-cheio.carro',CK=id=>'tanque-cheio.carro.'+id;
 const CATS=['Combustível','Manutenção / mão de obra','Peças','Pneus','Funilaria / pintura','Som / acessórios','Documentação / IPVA / multas','Seguro','Estacionamento / pedágio','Lavagem / estética','Outros'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -285,47 +428,114 @@ const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const num=(n,d=1)=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const fdt=t=>t?new Date(t).toLocaleDateString('pt-BR'):'';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const monthsBetween=(a,b)=>{if(!a||!b)return 0;return (+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7))+((+b.slice(8,10)-+a.slice(8,10))/30)};
+const fmtCod=c=>{const x=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return x.match(/.{1,4}/g)?.join('-')||''};
 const defL=()=>[
  {id:uid(),nome:'Troca de óleo e filtro',km:5000,meses:6,uKm:null,uData:''},
  {id:uid(),nome:'Filtro de ar',km:10000,meses:12,uKm:null,uData:''},
  {id:uid(),nome:'Alinhamento e balanceamento',km:10000,meses:12,uKm:null,uData:''},
  {id:uid(),nome:'Velas de ignição',km:20000,meses:24,uKm:null,uData:''},
  {id:uid(),nome:'Correia dentada e tensor',km:50000,meses:48,uKm:null,uData:''}];
-const norm=o=>({v:Object.assign({nome:'',modelo:'',placa:'',tanque:''},o&&o.v||{}),a:Array.isArray(o&&o.a)?o.a:[],g:Array.isArray(o&&o.g)?o.g:[],l:Array.isArray(o&&o.l)?o.l:defL(),demo:!!(o&&o.demo),bk:o&&o.bk||''});
-let okStore=true;
-const load=()=>{try{const r=localStorage.getItem(K);if(r)return norm(JSON.parse(r))}catch(e){okStore=false}return norm(null)};
-let S=load();
-const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S));okStore=true}catch(e){okStore=false}};
-const commit=()=>{persist();render()};
-const API='https://fgqpcbmrsqiuhnesnqnv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_9kDtL_Vcvff2eoS0FqyH8Q_zWpTn1U3',MK='tanque-cheio.nuvem';
-let M={code:'',ver:0,dirty:false};try{M=Object.assign(M,JSON.parse(localStorage.getItem(MK)||'{}'))}catch(e){}
-const saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+const norm=o=>({v:Object.assign({nome:'',modelo:'',placa:'',tanque:''},o&&o.v||{}),a:Array.isArray(o&&o.a)?o.a:[],g:Array.isArray(o&&o.g)?o.g:[],l:Array.isArray(o&&o.l)?o.l:defL(),demo:!!(o&&o.demo)});
 const pay=st=>({v:st.v,a:st.a,g:st.g,l:st.l});
 const clone=o=>JSON.parse(JSON.stringify(o));
-let srv=M.code?pay(S):null,Q=[],busy=false,net='';
-const rpc=async(fn,body)=>{const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()};
-const setNet=t=>{net=t;const e=$('sync');e.className='pill '+(t==='ok'?'ok':t?'wait':'');e.textContent=t==='ok'?'Salvo na nuvem':t==='saving'?'Salvando…':t==='off'?'Sem conexão: salvo no aparelho':t==='bad'?'Código não encontrado':''};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+
+let session=null,conta=null,carroId=null,papel=null,codigo='',S=norm(null),M={ver:0,dirty:false},Q=[],busy=false,carregando=true;
+const rpc=async(fn,args)=>{const {data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data};
+const meuCarro=()=>conta&&conta.carros.find(c=>c.id===carroId);
+
+// ---------- sincronização ----------
+const saveCache=()=>{if(!carroId||S.demo)return;ls.set(CK(carroId),JSON.stringify({S:pay(S),ver:M.ver,dirty:M.dirty}))};
+const setNet=t=>{const e=$('sync');e.className='pill '+(t==='ok'?'ok':t?'wait':'');e.textContent=S.demo?'Exemplo':t==='ok'?'Salvo na nuvem':t==='saving'?'Salvando…':t==='off'?'Sem conexão: salvo no aparelho':t==='pay'?'Assinatura vencida':''};
 const mergeById=(base,loc)=>{const m=(x,y)=>{const ids=new Set(y.map(z=>z.id));return x.filter(z=>!ids.has(z.id)).concat(y)};return norm({v:loc.v,a:m(base.a,loc.a),g:m(base.g,loc.g),l:m(base.l,loc.l)})};
-const keepLocal=n=>{n.bk=S.bk;return n};
-async function sync(){if(busy||!M.code)return;if(!Q.length&&!M.dirty){setNet('ok');return}busy=true;setNet('saving');
- try{for(let i=0;i<5;i++){const sent=Q.length,body=pay(S);const r=await rpc('carro_salvar',{p_codigo:M.code,p_dados:body,p_versao:M.ver});
-   if(r.ok){M.ver=r.versao;srv=clone(body);Q.splice(0,sent);M.dirty=Q.length>0;saveM();if(!Q.length)break;continue}
-   if(r.erro==='versao'){let base=norm(r.dados);M.ver=r.versao;if(Q.length)Q.forEach(f=>f(base));else base=mergeById(base,S);S=keepLocal(base);persist();render();continue}
-   if(r.erro==='codigo'){busy=false;setNet('bad');return}
-   busy=false;setNet('off');return}
+async function sync(){if(busy||!carroId||S.demo)return;if(!Q.length&&!M.dirty){setNet('ok');return}busy=true;setNet('saving');
+ try{for(let i=0;i<5;i++){const sent=Q.length,body=pay(S);const r=await rpc('carro_salvar',{p_id:carroId,p_dados:body,p_versao:M.ver});
+   if(r.ok){M.ver=r.versao;Q.splice(0,sent);M.dirty=Q.length>0;saveCache();if(!Q.length)break;continue}
+   if(r.erro==='versao'){let base=norm(r.dados);M.ver=r.versao;if(Q.length)Q.forEach(f=>f(base));else base=mergeById(base,S);S=base;M.dirty=true;saveCache();render();continue}
+   busy=false;setNet(r.erro==='assinatura'?'pay':'off');if(r.erro==='acesso'||r.erro==='assinatura')carregarConta();return}
   busy=false;setNet(Q.length||M.dirty?'off':'ok');if(Q.length)setTimeout(sync,500)}
  catch(e){busy=false;setNet('off')}}
-async function pull(){if(!M.code||busy||Q.length||M.dirty)return;try{const r=await rpc('carro_ler',{p_codigo:M.code});if(r.ok){if(r.versao!==M.ver){S=keepLocal(norm(r.dados));srv=pay(S);M.ver=r.versao;saveM();persist();render();fillV()}setNet('ok')}else setNet('bad')}catch(e){setNet('off')}}
-const act=fn=>{if(S.demo){S=keepLocal(norm(srv||null))}fn(S);persist();render();if(M.code){Q.push(fn);M.dirty=true;saveM();sync()}};
+async function pull(){if(!carroId||busy||Q.length||S.demo)return;
+ try{const r=await rpc('carro_dados',{p_id:carroId});
+  if(r.ok){papel=r.papel;codigo=r.codigo||'';if(M.dirty){sync()}else if(r.versao!==M.ver){S=norm(r.dados);M.ver=r.versao;saveCache();render();fillV()}setNet('ok');renderMais(false)}
+  else if(r.erro==='assinatura'){papel=r.papel;setNet('pay');route()}
+  else if(r.erro==='acesso'){ls.del(CK(carroId));carregarConta()}}
+ catch(e){setNet('off')}}
+const act=fn=>{fn(S);render();if(S.demo||!carroId)return;Q.push(fn);M.dirty=true;saveCache();sync()};
 
+// ---------- conta e carros ----------
+async function carregarConta(){
+ try{conta=await rpc('minha_conta')}catch(e){setNet('off');route();return}
+ if(!conta||conta.erro){conta=null;route();return}
+ const ids=conta.carros.map(c=>c.id);let id=carroId&&ids.includes(carroId)?carroId:+ls.get(SELK);if(!ids.includes(id))id=ids[0]||null;
+ renderCarros();
+ if(id&&id!==carroId)await abrirCarro(id);
+ else if(!id){carroId=null;papel=null;codigo='';if(!S.demo)S=norm(null);render();route()}
+ else{const c=meuCarro();papel=c?c.papel:papel;route();renderMais(true)}
+}
+async function abrirCarro(id){carroId=id;ls.set(SELK,String(id));Q=[];busy=false;maisCarro=null;codigo='';showCod=false;
+ let c=null;try{c=JSON.parse(ls.get(CK(id))||'null')}catch(e){}
+ if(c){S=norm(c.S);M={ver:c.ver||0,dirty:!!c.dirty}}else{S=norm(null);M={ver:0,dirty:false}}
+ const info=meuCarro();papel=info?info.papel:null;
+ render();fillV();resetF();resetG();renderCarros();if(location.hash==='#novo')location.hash='painel';route();
+ if(M.dirty)await sync();await pull()}
+function renderCarros(){const sel=$('carSel'),cs=conta?conta.carros:[];
+ sel.hidden=cs.length<2||S.demo;sel.innerHTML=cs.map(c=>`<option value="${c.id}"${c.id===carroId?' selected':''}>${esc(c.nome||c.modelo||'Carro '+c.id)}</option>`).join('');
+ $('mCarros').innerHTML=cs.length?cs.map(c=>`<div class="row"><div><div class="t">${esc(c.nome||c.modelo||'Carro sem nome')}${c.id===carroId?'<span class="tag">aberto</span>':''}</div><div class="d">${esc([c.nome&&c.modelo?c.modelo:'',c.placa].filter(Boolean).join(' · '))}${c.papel==='dono'?' · você é o dono':' · acesso compartilhado'}${c.liberado?'':' · assinatura vencida'}</div></div><div>${c.id!==carroId?`<button type="button" class="mini" data-abrir="${c.id}">Abrir</button>`:''}</div></div>`).join(''):'<p class="muted small">Nenhum carro ainda.</p>'}
+$('carSel').addEventListener('change',e=>abrirCarro(+e.target.value));
+
+// ---------- telas ----------
+const views=['painel','abastecer','gastos','manutencao','mapa','mais'];
+function route(){
+ let v;const h=location.hash.slice(1);
+ if(S.demo)v=views.includes(h)?h:'painel';
+ else if(carregando)v='carregando';
+ else if(!session)v='login';
+ else if(!conta)v='carregando';
+ else if(h==='novo'&&conta.assinatura.ativa)v='semcarro';
+ else if(!carroId)v=conta.assinatura.ativa?'semcarro':'assinar';
+ else if(meuCarro()&&!meuCarro().liberado)v='assinar';
+ else v=views.includes(h)?h:'painel';
+ const app=views.includes(v);
+ $('nav').hidden=!app;$('hero').classList.toggle('slim',!app||v==='mapa'||v==='mais');
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='assinar')renderAssinar();
+ if(v==='semcarro'){let n=0;try{const o=JSON.parse(ls.get(LEGACY)||'null');n=o?(o.a||[]).length+(o.g||[]).length:0}catch(e){}$('scImpWrap').hidden=!n;$('scVoltar').hidden=!carroId}
+ if(v==='mapa')abrirMapa();
+ if(v==='mais')renderMais(true);
+ if(!app&&v!=='carregando'){$('vName').textContent='Tanque Cheio';$('vSub').textContent=''}
+ document.querySelector('#hero .brand').hidden=!app;
+ renderBanner();
+}
+addEventListener('hashchange',route);
+
+function renderAssinar(){const a=conta&&conta.assinatura,c=meuCarro();$('asPreco').textContent=PRECO;
+ let t;
+ if(c&&!c.liberado&&c.papel!=='dono')t='A assinatura de quem é dono deste carro está vencida. Peça para ele renovar, ou assine para cadastrar seus próprios carros.';
+ else if(a&&a.status==='teste')t='Seu período de teste terminou. Assine para continuar usando o Tanque Cheio. Seus dados continuam guardados.';
+ else if(a&&a.status==='atrasada')t='Não conseguimos cobrar a mensalidade no seu cartão. Atualize o cartão para continuar.';
+ else t='Assine para continuar usando o Tanque Cheio. Seus dados continuam guardados.';
+ $('asTxt').textContent=t;$('asBtn').textContent=a&&a.tem_cartao?'Atualizar cartão':'Assinar com cartão';
+ $('asVoltar').hidden=!(conta&&conta.carros.some(x=>x.liberado&&x.id!==carroId))}
+
+let bannerAct=null;
+function renderBanner(){const bn=$('banner');let msg='',btn='',fn=null;const a=conta&&conta.assinatura;
+ if(S.demo){msg='Você está vendo dados de exemplo.';btn=session?'Voltar para minha conta':'Criar minha conta';fn=sairDemo}
+ else if(session&&a&&a.status==='teste'&&a.ativa){const d=Math.ceil((Date.parse(a.teste_ate)-Date.now())/864e5);if(d<=3){msg=`Seu teste grátis termina em ${d<=1?'menos de 1 dia':d+' dias'}.`;btn='Assinar agora';fn=()=>assinar('checkout')}}
+ else if(session&&a&&a.status==='atrasada'){msg='Não conseguimos cobrar a mensalidade.';btn='Atualizar cartão';fn=()=>assinar('portal')}
+ bn.hidden=!msg;$('bannerTxt').textContent=msg;$('bannerBtn').textContent=btn;$('bannerBtn').hidden=!btn;bannerAct=fn}
+$('bannerBtn').addEventListener('click',()=>bannerAct&&bannerAct());
+
+// ---------- painel e cálculos ----------
 const kmAtual=()=>Math.max(0,...S.a.map(x=>+x.km||0),...S.g.map(x=>+x.km||0),...S.l.map(x=>+x.uKm||0));
 const segs=()=>{const a=[...S.a].sort((x,y)=>x.km-y.km||(x.data<y.data?-1:1));const out=[];let base=null,l=0,c=0;
  for(const f of a){if(!base){if(f.cheio)base=f;continue}l+=+f.litros||0;c+=+f.total||0;
   if(f.cheio){const km=f.km-base.km;if(km>0&&l>0)out.push({data:f.data,km,l,c,kml:km/l});base=f;l=0;c=0}}
  return out};
-
 const kmlMap=()=>{const m={},a=[...S.a].sort((x,y)=>x.km-y.km);let base=null,l=0;for(const f of a){if(!base){if(f.cheio)base=f;continue}l+=+f.litros||0;if(f.cheio){if(f.km>base.km&&l>0)m[f.id]=(f.km-base.km)/l;base=f;l=0}}return m};
 const gauge=(v)=>{const max=Math.max(16,Math.ceil(((v||0)*1.35)/4)*4);const cx=120,cy=128,r=96;
  const pt=(t,rr)=>{const a=Math.PI*(1-t);return [cx+rr*Math.cos(a),cy-rr*Math.sin(a)]};
@@ -350,58 +560,48 @@ function render(){
  const avg=totL?totKm/totL:0,last=sg.length?sg[sg.length-1].kml:0;
  const ym=today().slice(0,7);
  const mes=S.a.filter(x=>(x.data||'').slice(0,7)===ym).reduce((s,x)=>s+(+x.total||0),0)+S.g.filter(x=>(x.data||'').slice(0,7)===ym).reduce((s,x)=>s+(+x.valor||0),0);
- $('vName').textContent=S.v.nome||S.v.modelo||'Tanque Cheio';
- $('vSub').textContent=[S.v.nome?S.v.modelo:'',S.v.placa].filter(Boolean).join(' · ')||'Cadastre seu carro em Ajustes';
+ $('vName').textContent=S.v.nome||S.v.modelo||(carroId||S.demo?'Meu carro':'Tanque Cheio');
+ $('vSub').textContent=[S.v.nome?S.v.modelo:'',S.v.placa].filter(Boolean).join(' · ');
  $('gauge').innerHTML=gauge(avg);
  $('fLast').textContent=last?num(last,1)+' km/l':'–';
  $('fCkm').textContent=totKm?brl(totC/totKm):'–';
  $('fMes').textContent=brl(mes);
  $('fKm').textContent=km?num(km,0)+' km':'–';
-
  const hasAny=S.a.length||S.g.length;
  $('pEmpty').hidden=!!hasAny;$('pFull').hidden=!hasAny;
  $('pResumo').textContent=sg.length?`${sg.length} tanque${sg.length>1?'s':''} medido${sg.length>1?'s':''} · ${num(totKm,0)} km`:'';
- const ls=sg.slice(-8),mx=Math.max(...ls.map(x=>x.kml),1);
- $('pCons').innerHTML=ls.length?ls.map(x=>`<div class="bar"><span>${fdate(x.data)}</span><i style="width:${(x.kml/mx*100).toFixed(1)}%"${x===ls[ls.length-1]?' class="a"':''}></i><em>${num(x.kml,1)}</em></div>`).join(''):`<p class="muted" style="margin:0">${S.a.length?'Faltam mais tanques cheios para calcular. Continue registrando.':'Nenhum abastecimento ainda.'}</p>`;
+ const lsg=sg.slice(-8),mx=Math.max(...lsg.map(x=>x.kml),1);
+ $('pCons').innerHTML=lsg.length?lsg.map(x=>`<div class="bar"><span>${fdate(x.data)}</span><i style="width:${(x.kml/mx*100).toFixed(1)}%"${x===lsg[lsg.length-1]?' class="a"':''}></i><em>${num(x.kml,1)}</em></div>`).join(''):`<p class="muted" style="margin:0">${S.a.length?'Faltam mais tanques cheios para calcular. Continue registrando.':'Nenhum abastecimento ainda.'}</p>`;
  const cat={};S.a.forEach(x=>cat['Combustível']=(cat['Combustível']||0)+(+x.total||0));S.g.forEach(x=>cat[x.cat]=(cat[x.cat]||0)+(+x.valor||0));
- const ce=Object.entries(cat).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),cm=ce.length?ce[0][1]:1,ct=ce.reduce((s,e)=>s+e[1],0);
+ const ce=Object.entries(cat).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),cm=ce.length?ce[0][1]:1;
  $('pCat').innerHTML=ce.length?ce.map(([k,v])=>`<div class="bar"><span title="${esc(k)}">${esc(k.split(' /')[0])}</span><i style="width:${(v/cm*100).toFixed(1)}%"></i><em>${brl(v)}</em></div>`).join(''):'<p class="muted" style="margin:0">Nenhum gasto ainda.</p>';
  const lr=S.l.map(x=>({x,s:lemStatus(x,km)})).filter(o=>o.s.known).sort((a,b)=>b.s.p-a.s.p).slice(0,4);
  $('pLem').innerHTML=lr.length?lr.map(({x,s})=>`<div class="bar"><span>${esc(x.nome)}</span><i style="width:${Math.min(100,s.p*100).toFixed(0)}%;background:${col(s.cls)}"></i><em style="font-weight:500;font-size:13px">${esc(s.txt.split(' · ').find(z=>z.startsWith('passou'))||s.txt.split(' · ')[0])}</em></div>`).join(''):'<p class="muted" style="margin:0">Informe em Manutenção quando cada item foi feito pela última vez.</p>';
  const gc=S.a.reduce((s,x)=>s+(+x.total||0),0),gg=S.g.reduce((s,x)=>s+(+x.valor||0),0),lt=S.a.reduce((s,x)=>s+(+x.litros||0),0);
  $('pTot').innerHTML=[['Combustível',brl(gc)],['Litros abastecidos',num(lt,1)+' L'],['Manutenção e outros',brl(gg)],['Total gasto',brl(gc+gg)]].map(([a,b],i)=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto${i==3?';border:0':''}"><span${i==3?' class="t"':''}>${a}</span><span class="v">${b}</span></div>`).join('');
-
  const aa=[...S.a].sort((x,y)=>y.km-x.km);const kmlOf=kmlMap();
  $('aList').innerHTML=aa.length?aa.map(x=>`<div class="row"><div><div class="t">${fdate(x.data)} · ${num(x.km,0)} km${kmlOf[x.id]?`<span class="tag">${num(kmlOf[x.id],1)} km/l</span>`:''}</div><div class="d">${num(x.litros,2)} L de ${esc(x.tipo)} a ${brl(x.preco)}${x.cheio?'':' · parcial'}${x.posto?' · '+esc(x.posto):''}</div></div><div class="v">${brl(x.total)}</div><div class="b"><button type="button" data-ed-a="${esc(x.id)}">Editar</button><button type="button" class="g" data-rm-a="${esc(x.id)}">Excluir</button></div></div>`).join(''):'<p class="muted">Seus abastecimentos aparecem aqui.</p>';
-
  const fil=$('gFil').value,gg2=[...S.g].filter(x=>!fil||x.cat===fil).sort((x,y)=>(y.data||'').localeCompare(x.data||''));
  $('gTot').textContent=S.g.length?`${S.g.length} lançamento${S.g.length>1?'s':''} · ${brl(gg)}`:'';
  $('gList').innerHTML=gg2.length?gg2.map(x=>`<div class="row"><div><div class="t">${esc(x.desc||x.cat)}</div><div class="d">${fdate(x.data)} · ${esc(x.cat)}${x.km?' · '+num(x.km,0)+' km':''}${x.obs?' · '+esc(x.obs):''}</div></div><div class="v">${brl(x.valor)}</div><div class="b"><button type="button" data-ed-g="${esc(x.id)}">Editar</button><button type="button" class="g" data-rm-g="${esc(x.id)}">Excluir</button></div></div>`).join(''):'<p class="muted">Nenhum gasto lançado.</p>';
-
- $('lList').innerHTML=S.l.length?S.l.map(x=>{const s=lemStatus(x,km);return `<div class="lem"><div class="top"><span class="t" style="font-weight:600">${esc(x.nome)}</span><span class="muted" style="font-size:14px">${[x.km?'a cada '+num(x.km,0)+' km':'',x.meses?num(x.meses,0)+' meses':''].filter(Boolean).join(' ou ')}</span></div><div class="track"><i style="width:${s.known?Math.min(100,s.p*100).toFixed(0):0}%;background:${col(s.cls)}"></i></div><div class="d muted" style="font-size:14px">${esc(s.txt)}${x.uData||x.uKm?` · última: ${[x.uData?fdate(x.uData):'',x.uKm?num(x.uKm,0)+' km':''].filter(Boolean).join(', ')}`:''}</div><div class="acts" style="margin-top:6px"><button type="button" data-done="${esc(x.id)}">Feito hoje${km?' ('+num(km,0)+' km)':''}</button><button type="button" class="g" data-rm-l="${esc(x.id)}">Remover</button></div></div>`}).join(''):'<p class="muted">Nenhum lembrete.</p>';
-
- const bn=$('banner');let msg='',btn='',act=null;
- if(!okStore){msg='Este navegador não está salvando os dados. Use outro navegador ou faça backup antes de sair.'}
- else if(S.demo){msg='Você está vendo dados de exemplo.';btn='Apagar exemplo';act=()=>{S=keepLocal(norm(srv||null));commit();fillV()}}
- else if(!M.code&&hasAny&&(!S.bk||monthsBetween(S.bk,today())>=1)){msg=S.bk?'Seu último backup tem mais de um mês.':'Você ainda não fez nenhum backup.';btn='Fazer backup';act=()=>{location.hash='ajustes'}}
- bn.style.display=msg?'block':'none';$('bannerTxt').textContent=msg;$('bannerBtn').textContent=btn;$('bannerBtn').hidden=!btn;bannerAct=act;
- $('bInfo').textContent=S.bk?'Último backup: '+fdate(S.bk):'Nenhum backup feito ainda.';
+ $('lList').innerHTML=S.l.length?S.l.map(x=>{const s=lemStatus(x,km);return `<div class="lem"><div class="top"><span class="t" style="font-weight:600">${esc(x.nome)}</span><span class="muted" style="font-size:14px">${[x.km?'a cada '+num(x.km,0)+' km':'',x.meses?num(x.meses,0)+' meses':''].filter(Boolean).join(' ou ')}</span></div><div class="track"><i style="width:${s.known?Math.min(100,s.p*100).toFixed(0):0}%;background:${col(s.cls)}"></i></div><div class="d muted" style="font-size:14px">${esc(s.txt)}${x.uData||x.uKm?` · última: ${[x.uData?fdate(x.uData):'',x.uKm?num(x.uKm,0)+' km':''].filter(Boolean).join(', ')}`:''}</div><div class="acts" style="margin-top:6px"><button type="button" class="mini" data-done="${esc(x.id)}">Feito hoje${km?' ('+num(km,0)+' km)':''}</button><button type="button" class="g mini" data-rm-l="${esc(x.id)}">Remover</button></div></div>`}).join(''):'<p class="muted">Nenhum lembrete.</p>';
+ $('lNotif').textContent=pushStatusTxt();
+ renderBanner();
 }
-let bannerAct=null;$('bannerBtn').addEventListener('click',()=>bannerAct&&bannerAct());
 
-const views=['painel','abastecer','gastos','manutencao','ajustes'];
-const route=()=>{const h=location.hash.slice(1);const v=!M.code&&!S.demo?'entrar':views.includes(h)?h:'painel';$('nav').hidden=v==='entrar';
- document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
- document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
-addEventListener('hashchange',route);
-
+// ---------- toast e confirmação ----------
 let undoFn=null,tT=0;
 const toast=(t,u)=>{$('tTxt').textContent=t;undoFn=u||null;$('tUndo').hidden=!u;$('toast').style.display='flex';clearTimeout(tT);tT=setTimeout(()=>$('toast').style.display='none',5000)};
 $('tUndo').addEventListener('click',()=>{if(undoFn){undoFn();undoFn=null}$('toast').style.display='none'});
+let pend=null;
+const ask=(t,fn,exigir)=>{$('askTxt').textContent=exigir?t+` Digite ${exigir} para confirmar.`:t;const i=$('askIn');i.hidden=!exigir;i.value='';i.placeholder=exigir||'';pend={fn,exigir};$('ask').hidden=false;(exigir?i:$('askYes')).focus()};
+$('askNo').addEventListener('click',()=>{$('ask').hidden=true;pend=null});
+$('askYes').addEventListener('click',()=>{if(!pend)return;if(pend.exigir&&$('askIn').value.trim().toUpperCase()!==pend.exigir){$('askIn').focus();return}const p=pend;pend=null;$('ask').hidden=true;p.fn()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ask').hidden){$('ask').hidden=true;pend=null}});
 
+// ---------- formulários do carro ----------
 const sel=$('ga-cat'),fs=$('gFil');CATS.filter(c=>c!=='Combustível').forEach(c=>{sel.add(new Option(c,c));fs.add(new Option(c,c))});
 fs.addEventListener('change',render);
-
 let editA=null;
 const fl=$('fa-l'),fp=$('fa-preco'),ft=$('fa-total');let lastEd=[];
 const touch=id=>{lastEd=[id,...lastEd.filter(x=>x!==id)].slice(0,2);
@@ -410,8 +610,8 @@ const touch=id=>{lastEd=[id,...lastEd.filter(x=>x!==id)].slice(0,2);
  else if(lastEd.includes('l')&&lastEd.includes('t')&&L&&T)fp.value=(T/L).toFixed(3);
  else if(lastEd.includes('p')&&lastEd.includes('t')&&P&&T)fl.value=(T/P).toFixed(2)};
 fl.addEventListener('input',()=>touch('l'));fp.addEventListener('input',()=>touch('p'));ft.addEventListener('input',()=>touch('t'));
-const resetF=()=>{$('fForm').reset();$('fa-data').value=today();$('fa-cheio').checked=true;editA=null;lastEd=[];$('fTitle').textContent='Novo abastecimento';$('fCancel').hidden=true;$('fErr').textContent='';
- const last=[...S.a].sort((x,y)=>y.km-x.km)[0];if(last){$('fa-tipo').value=last.tipo;$('fa-km').placeholder=String(Math.round(last.km)+1)}};
+function resetF(){$('fForm').reset();$('fa-data').value=today();$('fa-cheio').checked=true;editA=null;lastEd=[];$('fTitle').textContent='Novo abastecimento';$('fCancel').hidden=true;$('fErr').textContent='';
+ const last=[...S.a].sort((x,y)=>y.km-x.km)[0];if(last){$('fa-tipo').value=last.tipo;$('fa-km').placeholder=String(Math.round(last.km)+1)}}
 $('fCancel').addEventListener('click',resetF);
 $('fForm').addEventListener('submit',e=>{e.preventDefault();const err=$('fErr');
  const o={id:editA||uid(),data:$('fa-data').value,km:+$('fa-km').value,litros:+fl.value,preco:+fp.value,total:+ft.value,tipo:$('fa-tipo').value,posto:$('fa-posto').value.trim(),cheio:$('fa-cheio').checked};
@@ -419,29 +619,26 @@ $('fForm').addEventListener('submit',e=>{e.preventDefault();const err=$('fErr');
  if(!o.km)return err.textContent='Informe a quilometragem do odômetro.';
  if(!o.litros||!o.total)return err.textContent='Informe pelo menos dois entre litros, preço e total.';
  if(!o.preco)o.preco=o.total/o.litros;
- const dup=S.a.find(x=>x.km===o.km&&x.id!==o.id);if(dup)return err.textContent='Já existe um abastecimento com esse odômetro.';
+ if(S.a.find(x=>x.km===o.km&&x.id!==o.id))return err.textContent='Já existe um abastecimento com esse odômetro.';
  const mx=Math.max(0,...S.a.filter(x=>x.id!==o.id).map(x=>x.km));
  if(!editA&&o.km<mx)return err.textContent=`O odômetro está menor que o último registrado (${num(mx,0)} km). Confira o número.`;
  if(S.v.tanque&&o.litros>S.v.tanque*1.1)return err.textContent=`Mais litros do que cabe no tanque (${S.v.tanque} L). Confira o número.`;
- act(st=>{st.a=st.a.filter(x=>x.id!==o.id).concat(o)});
+ const era=editA;act(st=>{st.a=st.a.filter(x=>x.id!==o.id).concat(o)});
  const k=kmlMap()[o.id];
- toast(editA?'Abastecimento atualizado':k?`Salvo. Esse tanque fez ${num(k,1)} km/l`:o.cheio?'Salvo. O consumo aparece a partir do próximo tanque cheio':'Abastecimento parcial salvo');resetF()});
-
+ toast(era?'Abastecimento atualizado':k?`Salvo. Esse tanque fez ${num(k,1)} km/l`:o.cheio?'Salvo. O consumo aparece a partir do próximo tanque cheio':'Abastecimento parcial salvo');resetF()});
 let editG=null;
-const resetG=()=>{$('gForm').reset();$('ga-data').value=today();editG=null;$('gTitle').textContent='Novo gasto';$('gCancel').hidden=true;$('gErr').textContent=''};
+function resetG(){$('gForm').reset();$('ga-data').value=today();editG=null;$('gTitle').textContent='Novo gasto';$('gCancel').hidden=true;$('gErr').textContent=''}
 $('gCancel').addEventListener('click',resetG);
 $('gForm').addEventListener('submit',e=>{e.preventDefault();const err=$('gErr');
  const o={id:editG||uid(),data:$('ga-data').value,cat:$('ga-cat').value,desc:$('ga-desc').value.trim(),valor:+$('ga-valor').value,km:+$('ga-km').value||null,obs:$('ga-obs').value.trim()};
  if(!o.data)return err.textContent='Informe a data.';
  if(!o.valor)return err.textContent='Informe o valor.';
- act(st=>{st.g=st.g.filter(x=>x.id!==o.id).concat(o)});toast(editG?'Gasto atualizado':'Gasto salvo');resetG()});
-
-$('lForm').addEventListener('submit',e=>{e.preventDefault();const err=$('lErr');
+ const era=editG;act(st=>{st.g=st.g.filter(x=>x.id!==o.id).concat(o)});toast(era?'Gasto atualizado':'Gasto salvo');resetG()});
+$('lForm').addEventListener('submit',e=>{e.preventDefault();const err=$('leErr');
  const o={id:uid(),nome:$('le-nome').value.trim(),km:+$('le-km').value||null,meses:+$('le-mes').value||null,uKm:+$('le-ukm').value||null,uData:$('le-udata').value};
  if(!o.nome)return err.textContent='Diga o que deve ser feito.';
  if(!o.km&&!o.meses)return err.textContent='Informe a cada quantos km ou meses.';
  err.textContent='';act(st=>{st.l.push(o)});$('lForm').reset();toast('Lembrete adicionado')});
-
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.edA){const x=S.a.find(z=>z.id===d.edA);if(!x)return;editA=x.id;$('fa-data').value=x.data;$('fa-km').value=x.km;fl.value=x.litros;fp.value=x.preco;ft.value=x.total;$('fa-tipo').value=x.tipo;$('fa-posto').value=x.posto||'';$('fa-cheio').checked=!!x.cheio;$('fTitle').textContent='Editar abastecimento';$('fCancel').hidden=false;$('fForm').scrollIntoView({behavior:'smooth',block:'start'})}
  if(d.rmA){const x=S.a.find(z=>z.id===d.rmA);if(!x)return;act(st=>{st.a=st.a.filter(z=>z.id!==x.id)});toast('Abastecimento excluído',()=>act(st=>{if(!st.a.some(z=>z.id===x.id))st.a.push(x)}))}
@@ -449,65 +646,211 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.rmG){const x=S.g.find(z=>z.id===d.rmG);if(!x)return;act(st=>{st.g=st.g.filter(z=>z.id!==x.id)});toast('Gasto excluído',()=>act(st=>{if(!st.g.some(z=>z.id===x.id))st.g.push(x)}))}
  if(d.done){const x=S.l.find(z=>z.id===d.done);if(!x)return;const id=x.id,prev={uKm:x.uKm,uData:x.uData},nk=kmAtual()||x.uKm,hj=today();act(st=>{const y=st.l.find(z=>z.id===id);if(y){y.uKm=nk;y.uData=hj}});toast(x.nome+' marcado como feito',()=>act(st=>{const y=st.l.find(z=>z.id===id);if(y)Object.assign(y,prev)}))}
  if(d.rmL){const x=S.l.find(z=>z.id===d.rmL);if(!x)return;act(st=>{st.l=st.l.filter(z=>z.id!==x.id)});toast('Lembrete removido',()=>act(st=>{if(!st.l.some(z=>z.id===x.id))st.l.push(x)}))}
+ if(d.abrir){abrirCarro(+d.abrir).then(()=>{location.hash='painel'})}
+ if(d.rmMembro){const u=d.rmMembro,em=d.email;ask(`Tirar o acesso de ${em} a este carro?`,async()=>{try{const r=await rpc('carro_remover_membro',{p_id:carroId,p_user:u});toast(r.ok?'Acesso removido':'Não foi possível remover');renderMais(true)}catch(x){toast('Sem conexão. Tente de novo.')}})}
+ if(d.hCopy){compartilhar(d.hCopy,'Histórico do carro no Tanque Cheio',true)}
+ if(d.hShare){compartilhar(d.hShare,'Histórico do carro no Tanque Cheio')}
+ if(d.hOff){const t=d.hOff;ask('Desligar este link? Quem tiver o link não vai mais conseguir abrir.',async()=>{try{await rpc('historico_desativar',{p_token:t});renderMais(true);toast('Link desligado')}catch(x){toast('Sem conexão. Tente de novo.')}})}
 });
+$('goFuel').addEventListener('click',()=>{location.hash='abastecer'});
+$('vForm').addEventListener('submit',e=>{e.preventDefault();const v={nome:$('v-nome').value.trim(),modelo:$('v-modelo').value.trim(),placa:$('v-placa').value.trim().toUpperCase(),tanque:+$('v-tanque').value||''};act(st=>{st.v=v});$('vOk').textContent='Salvo';
+ const c=meuCarro();if(c){c.nome=v.nome;c.modelo=v.modelo;c.placa=v.placa;renderCarros()}});
+const fillV=()=>{$('v-nome').value=S.v.nome||'';$('v-modelo').value=S.v.modelo||'';$('v-placa').value=S.v.placa||'';$('v-tanque').value=S.v.tanque||'';$('vOk').textContent=''};
 
-$('vForm').addEventListener('submit',e=>{e.preventDefault();const v={nome:$('v-nome').value.trim(),modelo:$('v-modelo').value.trim(),placa:$('v-placa').value.trim().toUpperCase(),tanque:+$('v-tanque').value||''};act(st=>{st.v=v});$('vOk').textContent='Salvo'});
-const fillV=()=>{$('v-nome').value=S.v.nome||'';$('v-modelo').value=S.v.modelo||'';$('v-placa').value=S.v.placa||'';$('v-tanque').value=S.v.tanque||''};
+// ---------- Mais: código, membros, histórico, venda ----------
+let showCod=false,maisCarro=null;
+const urlHist=t=>new URL('historico.html?t='+encodeURIComponent(t),location.href).href;
+const urlApp=()=>new URL('./',location.href).href;
+async function compartilhar(txt,titulo,soCopiar){
+ const link=/^https?:\/\//.test(txt);
+ if(!soCopiar&&navigator.share){try{await navigator.share(link?{title:titulo,url:txt}:{title:titulo,text:txt});return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(txt);toast('Copiado')}catch(e){prompt('Copie:',txt)}}
+function renderCodigo(){$('mCod').textContent=codigo?(showCod?fmtCod(codigo):'••••-••••-••••-'+fmtCod(codigo).slice(-4)):'—';$('mCodVer').textContent=showCod?'Esconder':'Mostrar';$('mCodNovo').hidden=papel!=='dono';$('bxVenda').hidden=papel!=='dono'}
+async function renderMais(recarregar){
+ renderAssBox();renderPush();$('mEmail').textContent=conta?'Conectado como '+conta.email:'';
+ if(S.demo||!carroId||!session){$('mMembros').innerHTML='';$('hLinks').innerHTML='';return}
+ renderCodigo();
+ if(!recarregar&&maisCarro===carroId)return;maisCarro=carroId;
+ try{const [mb,hl,ch]=await Promise.all([rpc('carro_membros',{p_id:carroId}),rpc('historico_listar',{p_id:carroId}),rpc('meus_chamados')]);
+  $('mMembros').innerHTML=Array.isArray(mb)?mb.map(m=>`<div class="row"><div><div class="t">${esc(m.email)}${m.eu?' <span class="tag">você</span>':''}</div><div class="d">${m.papel==='dono'?'Dono':'Família'} · desde ${fdt(m.desde)}</div></div><div>${papel==='dono'&&!m.eu?`<button type="button" class="g mini" data-rm-membro="${esc(m.user_id)}" data-email="${esc(m.email)}">Remover</button>`:''}</div></div>`).join(''):'';
+  $('hLinks').innerHTML=Array.isArray(hl)&&hl.length?hl.map(h=>`<div class="row"><div><div class="t">Link de ${fdt(h.criado_em)}</div><div class="d">${h.acessos} visualiza${h.acessos===1?'ção':'ções'}${h.opcoes&&h.opcoes.placa?' · com placa':''}${h.opcoes&&h.opcoes.valores===false?' · sem valores':''}</div></div><div></div><div class="b"><button type="button" data-h-share="${esc(urlHist(h.token))}">Enviar</button><button type="button" data-h-copy="${esc(urlHist(h.token))}">Copiar link</button><a class="mini" style="display:inline-flex;align-items:center;padding:0 10px" href="${esc(urlHist(h.token))}" target="_blank" rel="noopener">Abrir</a><button type="button" class="g" data-h-off="${esc(h.token)}">Desligar</button></div></div>`).join(''):'';
+  $('cList').innerHTML=Array.isArray(ch)&&ch.length?'<h3 style="margin:16px 0 4px;font-size:16px">Suas mensagens</h3>'+ch.map(c=>`<div class="row"><div><div class="t">${esc({problema:'Problema',reclamacao:'Reclamação',sugestao:'Sugestão',outro:'Outro'}[c.tipo]||c.tipo)} · ${fdt(c.criado_em)} <span class="st st-${esc(c.status)}">${esc({aberto:'Aberto',andamento:'Em andamento',resolvido:'Resolvido'}[c.status]||c.status)}</span></div><div class="d">${esc(c.mensagem)}</div>${c.resposta?`<div style="margin-top:6px;font-size:14px"><b>Resposta:</b> ${esc(c.resposta)}</div>`:''}</div><div></div></div>`).join(''):'';
+ }catch(e){}}
+$('mCodVer').addEventListener('click',()=>{showCod=!showCod;renderCodigo()});
+$('mCodCopy').addEventListener('click',()=>codigo&&compartilhar(fmtCod(codigo),'Código do carro',true));
+$('mCodShare').addEventListener('click',()=>codigo&&compartilhar(`Código do carro ${S.v.nome||S.v.modelo||''} no Tanque Cheio: ${fmtCod(codigo)}\nCrie sua conta em ${urlApp()} e adicione o código.`,'Código do carro'));
+$('mCodNovo').addEventListener('click',()=>ask('Gerar um código novo? O código atual para de funcionar. Quem já tem acesso continua tendo.',async()=>{try{const r=await rpc('carro_novo_codigo',{p_id:carroId});if(r.ok){codigo=r.codigo;showCod=true;renderCodigo();toast('Código novo gerado')}}catch(e){toast('Sem conexão. Tente de novo.')}}));
+$('mSairCarro').addEventListener('click',()=>ask('Deixar de acompanhar este carro? Ele some da sua lista. Para voltar, você vai precisar do código.',async()=>{try{await rpc('carro_sair',{p_id:carroId});ls.del(CK(carroId));carroId=null;await carregarConta();toast('Você deixou de acompanhar o carro')}catch(e){toast('Sem conexão. Tente de novo.')}}));
+$('hCriar').addEventListener('click',async()=>{if(S.demo)return toast('Crie sua conta para gerar o link.');const b=$('hCriar');b.disabled=true;try{const r=await rpc('historico_criar',{p_id:carroId,p_opcoes:{placa:$('hPlaca').checked,valores:$('hValores').checked}});if(r.ok){await renderMais(true);compartilhar(urlHist(r.token),'Histórico do carro no Tanque Cheio')}}catch(e){toast('Sem conexão. Tente de novo.')}b.disabled=false});
+$('vdBtn').addEventListener('click',()=>ask('Confirmar a venda? Você e a família perdem o acesso a este carro e sai um código novo para o comprador.',async()=>{try{const r=await rpc('carro_vendido',{p_id:carroId});if(r.ok){$('vdCod').textContent=fmtCod(r.codigo);$('vdOk').hidden=false;$('vdBtn').hidden=true;ls.del(CK(carroId))}else toast('Só o dono pode fazer isso')}catch(e){toast('Sem conexão. Tente de novo.')}},'VENDI'));
+$('vdCopy').addEventListener('click',()=>compartilhar($('vdCod').textContent,'Código do carro',true));
+$('vdShare').addEventListener('click',()=>compartilhar(`Código do carro no Tanque Cheio: ${$('vdCod').textContent}\nCrie sua conta em ${urlApp()} e adicione o código para receber todo o histórico.`,'Código do carro'));
+$('vdFim').addEventListener('click',async()=>{$('vdOk').hidden=true;$('vdBtn').hidden=false;carroId=null;location.hash='painel';await carregarConta()});
+$('mAddCarro').addEventListener('click',()=>{if(S.demo)return toast('Crie sua conta para adicionar carros.');location.hash='novo'});
+$('scVoltar').addEventListener('click',()=>{location.hash='painel'});
 
+// ---------- assinatura ----------
+function renderAssBox(){const a=conta&&conta.assinatura;if(!a){$('mAss').textContent=S.demo?'Disponível depois de criar a conta.':'';$('mAssinar').hidden=true;$('mPortal').hidden=true;return}
+ let t;if(a.status==='ativa')t=`Assinatura ativa (${PRECO}/mês)${a.periodo_fim?', renova em '+fdt(a.periodo_fim):''}.`;
+ else if(a.status==='teste')t=a.ativa?`Teste grátis até ${fdt(a.teste_ate)}. Depois, ${PRECO}/mês.`:'Seu teste grátis terminou.';
+ else if(a.status==='atrasada')t='Pagamento pendente: atualize o cartão.';
+ else t=a.ativa?`Assinatura cancelada; vale até ${fdt(a.periodo_fim)}.`:'Sem assinatura ativa.';
+ $('mAss').textContent=t;$('mAssinar').hidden=a.status==='ativa'||a.tem_cartao;$('mPortal').hidden=!a.tem_cartao}
+async function assinar(acao){const err=$('asErr').offsetParent?$('asErr'):$('mAssErr');err.textContent='';
+ try{const {data,error}=await sb.functions.invoke('assinatura',{body:{acao,volta:location.href.split('#')[0].split('?')[0]}});if(error)throw error;if(data&&data.url){location.href=data.url;return}throw new Error(data&&data.erro||'sem url')}
+ catch(e){err.textContent='Não foi possível abrir o pagamento agora. Tente de novo em instantes.'}}
+$('asBtn').addEventListener('click',()=>assinar(conta&&conta.assinatura&&conta.assinatura.tem_cartao?'portal':'checkout'));
+$('mAssinar').addEventListener('click',()=>assinar('checkout'));
+$('mPortal').addEventListener('click',()=>assinar('portal'));
+$('asVoltar').addEventListener('click',()=>{const outro=conta&&conta.carros.find(c=>c.liberado&&c.id!==carroId);if(outro)abrirCarro(outro.id)});
+
+// ---------- notificações (lembretes) ----------
+let swReg=null,instalarEvt=null,pushOn=false;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOk=()=>('Notification' in window)&&('serviceWorker' in navigator)&&('PushManager' in window);
+function pushStatusTxt(){if(!pushOk())return isIOS&&!standalone?'Para receber avisos dos lembretes no iPhone, instale o app: toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Este navegador não recebe notificações.';
+ if(Notification.permission==='granted'&&pushOn)return 'Você recebe um aviso no celular quando um lembrete estiver perto de vencer.';
+ if(Notification.permission==='denied')return 'As notificações estão bloqueadas neste aparelho. Libere nas configurações do navegador.';
+ return 'Ative em Mais › Notificações para receber um aviso no celular quando um lembrete estiver perto de vencer.'}
+async function renderPush(){if(swReg&&pushOk()){try{pushOn=!!(await swReg.pushManager.getSubscription())}catch(e){}}
+ $('nTxt').textContent=pushStatusTxt();$('nAtivar').hidden=!pushOk()||pushOn||S.demo||!session;$('nDesativar').hidden=!pushOn;
+ $('nInstalar').hidden=!(instalarEvt||(isIOS&&!standalone));$('nTeste').hidden=!pushOn;$('lNotif').textContent=pushStatusTxt()}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+$('nAtivar').addEventListener('click',async()=>{try{
+ if(!swReg)throw new Error('sw');const perm=await Notification.requestPermission();if(perm!=='granted'){renderPush();return}
+ const chave=await rpc('push_chave_publica');if(!chave){toast('As notificações ainda estão sendo configuradas. Tente mais tarde.');return}
+ const sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(chave)});const j=sub.toJSON();
+ await rpc('push_inscrever',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});pushOn=true;renderPush();toast('Notificações ativadas')}
+ catch(e){toast('Não foi possível ativar as notificações neste aparelho.')}});
+$('nDesativar').addEventListener('click',async()=>{try{const s=await swReg.pushManager.getSubscription();if(s){await rpc('push_cancelar',{p_endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}pushOn=false;renderPush();toast('Notificações desativadas neste aparelho')}catch(e){}});
+$('nTeste').addEventListener('click',async()=>{try{const {data,error}=await sb.functions.invoke('lembretes',{body:{acao:'teste'}});if(error)throw error;toast(data&&data.enviados?'Notificação enviada. Ela chega em alguns segundos.':'Nenhum aparelho com notificação ativa.')}catch(e){toast('Não foi possível enviar o teste agora.')}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarEvt=e;renderPush()});
+$('nInstalar').addEventListener('click',async()=>{if(instalarEvt){instalarEvt.prompt();instalarEvt=null;renderPush()}else alert('No iPhone: toque no botão Compartilhar do Safari e escolha "Adicionar à Tela de Início".')});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;renderPush()}).catch(()=>{})}
+
+// ---------- suporte ----------
+$('cForm').addEventListener('submit',async e=>{e.preventDefault();const err=$('cErr'),m=$('c-msg').value.trim();err.textContent='';
+ if(S.demo||!session)return err.textContent='Crie sua conta para falar com a gente.';
+ if(m.length<5)return err.textContent='Conte um pouco mais sobre o que aconteceu.';
+ try{const r=await rpc('chamado_abrir',{p_tipo:$('c-tipo').value,p_mensagem:m,p_garagem:carroId});if(r.ok){$('c-msg').value='';toast('Recebemos sua mensagem. A resposta aparece aqui.');maisCarro=null;renderMais(true)}else err.textContent=r.erro==='limite'?'Você já enviou muitas mensagens hoje. Tente amanhã.':'Não foi possível enviar.'}
+ catch(x){err.textContent='Sem conexão. Tente de novo.'}});
+
+// ---------- backup ----------
 const dump=()=>JSON.stringify({app:'tanque-cheio',versao:1,exportado:today(),v:S.v,a:S.a,g:S.g,l:S.l},null,1);
-const markBk=()=>{S.bk=today();commit()};
-$('bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dump());markBk();$('bInfo').textContent='Backup copiado. Cole num lugar seguro, como uma conversa sua no WhatsApp ou um e-mail para você mesmo.'}catch(e){$('bText').value=dump();$('bText').select();$('bInfo').textContent='Não deu para copiar sozinho. O backup está na caixa abaixo: selecione e copie.'}});
-let dl=null;
-$('bDown').addEventListener('click',async()=>{if(!dl)return;try{await dl.save({filename:'backup-tanque-cheio-'+today()+'.json',data:dump()});markBk()}catch(e){$('bInfo').textContent='O download não foi concluído. Use "Copiar backup".'}});
-let pend=null;
-const ask=(t,fn)=>{$('bAskTxt').textContent=t;pend=fn;$('bAsk').hidden=false;$('bAsk').scrollIntoView({block:'center',behavior:'smooth'})};
-$('bNo').addEventListener('click',()=>{$('bAsk').hidden=true;pend=null});
-$('bYes').addEventListener('click',()=>{$('bAsk').hidden=true;if(pend)pend();pend=null});
+$('bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dump());$('bInfo').textContent='Backup copiado. Cole num lugar seguro, como uma conversa sua no WhatsApp.'}catch(e){$('bText').value=dump();$('bText').select();$('bInfo').textContent='O backup está na caixa abaixo: selecione e copie.'}});
+$('bDown').addEventListener('click',()=>{const b=new Blob([dump()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-tanque-cheio-'+(S.v.placa||'carro').replace(/[^A-Za-z0-9-]/g,'')+'-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 const parseBk=t=>{const o=JSON.parse(t);if(!o||!Array.isArray(o.a)||!Array.isArray(o.g))throw 0;return norm(o)};
 const tryImport=t=>{$('bErr').textContent='';let n;try{n=parseBk(t)}catch(e){$('bErr').textContent='Esse arquivo ou texto não é um backup válido deste app.';return}
- ask(`Restaurar ${n.a.length} abastecimentos e ${n.g.length} gastos${n.v.nome||n.v.modelo?' de '+(n.v.nome||n.v.modelo):''}? Isso substitui os dados atuais.`,()=>{act(st=>{st.v=n.v;st.a=n.a;st.g=n.g;st.l=n.l});fillV();resetF();toast('Backup restaurado')})};
+ ask(`Restaurar ${n.a.length} abastecimentos e ${n.g.length} gastos${n.v.nome||n.v.modelo?' de '+(n.v.nome||n.v.modelo):''}? Isso substitui os dados deste carro.`,()=>{act(st=>{st.v=n.v;st.a=n.a;st.g=n.g;st.l=n.l});fillV();resetF();toast('Backup restaurado')})};
 $('bImp').addEventListener('click',()=>{const t=$('bText').value.trim();if(!t){$('bErr').textContent='Escolha um arquivo ou cole o texto do backup.';return}tryImport(t)});
 $('bFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{tryImport(String(r.result));e.target.value=''};r.readAsText(f)});
-$('bWipe').addEventListener('click',()=>ask('Apagar todos os abastecimentos, gastos e lembretes, aqui e na nuvem? Faça um backup antes, se quiser guardar.',()=>{const old=clone(pay(S));act(st=>{st.a=[];st.g=[];st.l=defL()});fillV();toast('Dados apagados',()=>{act(st=>{st.a=old.a;st.g=old.g;st.l=old.l});fillV()})}));
+$('bWipe').addEventListener('click',()=>ask('Apagar todos os abastecimentos, gastos e lembretes deste carro, para todos que têm acesso? Faça um backup antes, se quiser guardar.',()=>{const old=clone(pay(S));act(st=>{st.a=[];st.g=[];st.l=defL()});fillV();toast('Dados apagados',()=>{act(st=>{st.a=old.a;st.g=old.g;st.l=old.l});fillV()})},'APAGAR'));
 
-$('goFuel').addEventListener('click',()=>{location.hash='abastecer'});
-$('loadDemo').addEventListener('click',()=>{if(!S.demo)srv=pay(S);
+// ---------- login ----------
+let emailLogin='';
+$('lEmailF').addEventListener('submit',async e=>{e.preventDefault();const em=$('lEmail').value.trim().toLowerCase(),err=$('lErr');err.textContent='';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err.textContent='Digite um e-mail válido.';
+ const b=$('lEnviar');b.disabled=true;b.textContent='Enviando…';
+ try{const {error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:location.href.split('#')[0].split('?')[0]}});if(error)throw error;
+  emailLogin=em;$('lEmailTxt').textContent=em;$('lEmailF').hidden=true;$('lCodF').hidden=false;$('lCod').value='';$('lCod').focus()}
+ catch(x){err.textContent=/rate|limit|seconds/i.test(x.message||'')?'Muitos pedidos seguidos. Espere um minuto e tente de novo.':'Não foi possível enviar o código. Confira o e-mail e a internet.'}
+ finally{b.disabled=false;b.textContent='Receber código de acesso'}});
+$('lCodF').addEventListener('submit',async e=>{e.preventDefault();const t=$('lCod').value.replace(/\D/g,''),err=$('lCodErr');err.textContent='';
+ if(t.length<6)return err.textContent='Digite o código que chegou no e-mail.';
+ const b=$('lEntrar');b.disabled=true;
+ try{const {error}=await sb.auth.verifyOtp({email:emailLogin,token:t,type:'email'});if(error)throw error}
+ catch(x){err.textContent='Código inválido ou vencido. Peça outro.'}finally{b.disabled=false}});
+$('lTrocar').addEventListener('click',()=>{$('lCodF').hidden=true;$('lEmailF').hidden=false;$('lEmail').focus()});
+$('lReenviar').addEventListener('click',()=>{$('lEmail').value=emailLogin;$('lCodF').hidden=true;$('lEmailF').hidden=false;$('lEmailF').requestSubmit()});
+async function sairConta(){try{const s=swReg&&await swReg.pushManager.getSubscription();if(s){await rpc('push_cancelar',{p_endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){}
+ await sb.auth.signOut();Object.keys(localStorage).filter(k=>k.startsWith('tanque-cheio.carro')).forEach(ls.del);conta=null;carroId=null;S=norm(null);render();route()}
+['mSair','scSair','asSair'].forEach(id=>$(id).addEventListener('click',()=>ask('Sair da sua conta neste aparelho?',sairConta)));
+
+// ---------- LGPD ----------
+$('mMeusDados').addEventListener('click',async()=>{$('mLgpdErr').textContent='';try{const d=await rpc('meus_dados');const b=new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='meus-dados-tanque-cheio-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){$('mLgpdErr').textContent='Sem conexão. Tente de novo.'}});
+$('mExcluir').addEventListener('click',()=>ask('Excluir a sua conta? Os carros que só você acompanha são apagados para sempre. Carros compartilhados continuam com a família. Isso não pode ser desfeito.',async()=>{$('mLgpdErr').textContent='';
+ try{const r=await rpc('excluir_conta');if(r.ok){Object.keys(localStorage).filter(k=>k.startsWith('tanque-cheio.')).forEach(ls.del);try{const s=swReg&&await swReg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}await sb.auth.signOut().catch(()=>{});conta=null;carroId=null;S=norm(null);render();route();toast('Sua conta foi excluída.')}
+  else $('mLgpdErr').textContent=r.erro==='assinatura_ativa'?'Cancele a assinatura em "Gerenciar cartão e assinatura" antes de excluir a conta.':'Não foi possível excluir agora.'}
+ catch(e){$('mLgpdErr').textContent='Sem conexão. Tente de novo.'}},'EXCLUIR'));
+
+// ---------- primeiro carro ----------
+$('scCriar').addEventListener('click',async()=>{const b=$('scCriar'),err=$('scErr');err.textContent='';b.disabled=true;
+ const imp=!$('scImpWrap').hidden&&$('scImp').checked;let dados=pay(norm(null));if(imp){try{dados=pay(norm(JSON.parse(ls.get(LEGACY))))}catch(e){}}
+ try{const r=await rpc('carro_criar',{p_dados:dados});
+  if(r.ok){if(imp)ls.del(LEGACY);ls.set(SELK,String(r.id));location.hash='mais';await carregarConta();codigo=r.codigo;showCod=true;renderCodigo();toast('Carro cadastrado. Preencha os dados dele.')}
+  else err.textContent=r.erro==='assinatura'?'Seu teste terminou: assine para cadastrar carros.':r.erro==='limite'?'Limite de 10 carros por conta.':'Não foi possível cadastrar.'}
+ catch(x){err.textContent='Sem conexão. Tente de novo.'}finally{b.disabled=false}});
+$('scEntrarF').addEventListener('submit',async e=>{e.preventDefault();const c=fmtCod($('scCod').value),err=$('scCodErr');err.textContent='';
+ if(c.replace(/-/g,'').length!==16)return err.textContent='O código tem 16 letras e números, como XXXX-XXXX-XXXX-XXXX.';
+ try{const r=await rpc('carro_entrar',{p_codigo:c});
+  if(r.ok){$('scCod').value='';ls.set(SELK,String(r.id));location.hash='painel';await carregarConta();toast(r.papel==='dono'?'Carro adicionado. Agora você é o dono.':'Carro adicionado com acesso compartilhado.')}
+  else err.textContent=r.erro==='codigo'?'Código não encontrado. Confira as letras e os números.':r.erro==='assinatura'?'Para assumir um carro como dono, sua assinatura precisa estar ativa.':r.erro==='limite'?'Este carro já tem o máximo de pessoas com acesso.':'Não foi possível adicionar.'}
+ catch(x){err.textContent='Sem conexão. Tente de novo.'}});
+
+// ---------- dados de exemplo ----------
+let antesDemo=null;
+function entrarDemo(){antesDemo={S,carroId};carroId=null;
  const base=[['2026-09-06',150120,38.2,5.99,1],['2026-09-21',150512,32.0,6.05,1],['2026-10-04',150890,15.0,6.09,0],['2026-10-11',151105,18.4,6.09,1],['2026-10-27',151480,30.9,6.15,1],['2026-11-12',151861,31.5,6.19,1],['2026-11-29',152248,32.6,6.17,1]];
  S=norm({demo:true,v:{nome:'Carro de exemplo',modelo:'Hatch 1.0 8V',placa:'ABC-1D23',tanque:48},
   a:base.map(([d,k,l,p,c])=>({id:uid(),data:d,km:k,litros:l,preco:p,total:+(l*p).toFixed(2),tipo:'Gasolina',posto:'',cheio:!!c})),
   g:[{id:uid(),data:'2026-10-18',cat:'Manutenção / mão de obra',desc:'Troca de óleo e filtro',valor:180,km:151200,obs:''},{id:uid(),data:'2026-11-03',cat:'Pneus',desc:'Alinhamento e balanceamento',valor:120,km:151600,obs:''},{id:uid(),data:'2026-12-01',cat:'Peças',desc:'Bobina de ignição',valor:106.79,km:152250,obs:''}],
   l:[{id:uid(),nome:'Troca de óleo e filtro',km:5000,meses:6,uKm:151200,uData:'2026-10-18'},{id:uid(),nome:'Alinhamento e balanceamento',km:10000,meses:12,uKm:151600,uData:'2026-11-03'},{id:uid(),nome:'Correia dentada e tensor',km:50000,meses:48,uKm:104000,uData:'2022-05-10'}]});
- commit();fillV()});
+ setNet('');render();fillV();renderCarros();location.hash='painel';route()}
+function sairDemo(){S=antesDemo?antesDemo.S:norm(null);carroId=antesDemo?antesDemo.carroId:null;antesDemo=null;setNet(carroId?'ok':'');render();fillV();renderCarros();location.hash='painel';route()}
+document.querySelectorAll('.demoBtn').forEach(b=>b.addEventListener('click',entrarDemo));
 
-const fmtCod=c=>{const x=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return x.match(/.{1,4}/g)?.join('-')||''};
-let novoCod='',showCod=false;
-const showAcc=()=>{$('aCod').textContent=M.code?(showCod?fmtCod(M.code):'••••-••••-••••-'+fmtCod(M.code).slice(-4)):'Sem código';$('aVer').textContent=showCod?'Esconder código':'Mostrar código'};
-$('aVer').addEventListener('click',()=>{showCod=!showCod;showAcc()});
-const copyTxt=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent='Não deu para copiar sozinho. Anote: '+t}};
-$('aCopy').addEventListener('click',()=>copyTxt(fmtCod(M.code),$('aInfo'),'Código copiado.'));
-$('aSair').addEventListener('click',()=>ask('Sair deste aparelho? Os dados continuam na nuvem; para voltar, você vai precisar do código.',()=>{M={code:'',ver:0,dirty:false};saveM();Q=[];srv=null;S=norm(null);persist();showCod=false;showAcc();setNet('');fillV();location.hash='';route();render()}));
-$('eNovo').addEventListener('click',async()=>{const b=$('eNovo');b.disabled=true;b.textContent='Criando…';
- $('eNovoErr').textContent='';
- try{const r=await rpc('carro_novo',{p_dados:pay(S.demo?norm(null):S)});if(!r||!r.codigo)throw new Error('sem codigo');novoCod=r.codigo;$('eCodigo').textContent=novoCod;$('eNovoOk').hidden=false;b.hidden=true;
-  M={code:novoCod,ver:r.versao,dirty:false};saveM();if(S.demo)S=norm(null);srv=pay(S);persist()}
- catch(e){b.disabled=false;b.textContent='Tentar de novo';$('eNovoErr').textContent='Sem conexão com a nuvem. Verifique a internet e tente de novo.'}});
-$('eCopiar').addEventListener('click',()=>copyTxt(novoCod,$('eCopiar'),'Copiado'));
-$('eContinuar').addEventListener('click',()=>{location.hash='painel';route();render();showAcc();setNet('ok')});
-$('eForm').addEventListener('submit',async e=>{e.preventDefault();const c=fmtCod($('e-cod').value),err=$('eErr');err.textContent='';
- if(c.replace(/-/g,'').length!==16)return err.textContent='O código tem 16 letras e números, como XXXX-XXXX-XXXX-XXXX.';
- $('eEntrar').disabled=true;
- try{const r=await rpc('carro_ler',{p_codigo:c});if(!r.ok){err.textContent='Código não encontrado. Confira as letras e os números.';return}
-  const nv=norm(r.dados),vazio=!nv.a.length&&!nv.g.length,local=!S.demo&&(S.a.length||S.g.length);
-  M={code:c,ver:r.versao,dirty:false};
-  if(vazio&&local){srv=pay(nv);M.dirty=true;saveM()}else{saveM();S=keepLocal(nv);srv=pay(S)}persist();fillV();resetF();location.hash='painel';route();render();showAcc();setNet('ok');if(M.dirty)sync()}
- catch(e){err.textContent='Sem conexão com a nuvem. Verifique a internet e tente de novo.'}
- finally{$('eEntrar').disabled=false}});
+// ---------- mapa de oficinas e serviços ----------
+const MCATS=[['oficina','Oficinas','["shop"="car_repair"]','#0f5a82'],['pecas','Autopeças','["shop"="car_parts"]','#7c3aed'],['pneus','Pneus e borracharia','["shop"="tyres"]','#b45309'],['posto','Postos','["amenity"="fuel"]','#ff5a1f'],['lava','Lava-jato','["amenity"="car_wash"]','#1b8a4b'],['eletrica','Recarga elétrica','["amenity"="charging_station"]','#0891b2']];
+let mapa=null,camada=null,meuPonto=null,centro=null,lugares=[];const ativos=new Set(['oficina','pecas','pneus','posto','lava']);
+$('mpCats').innerHTML=MCATS.map(([k,n,,c])=>`<button type="button" data-cat="${k}" aria-pressed="${ativos.has(k)}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};margin-right:6px;box-shadow:0 0 0 2px #fff"></span>${n}</button>`).join('');
+$('mpCats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat;if(ativos.has(k))ativos.delete(k);else ativos.add(k);b.setAttribute('aria-pressed',ativos.has(k));desenharLugares()});
+const carregarLeaflet=()=>new Promise((ok,no)=>{if(window.L)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function abrirMapa(){if(mapa){setTimeout(()=>mapa.invalidateSize(),50);return}
+ try{await carregarLeaflet()}catch(e){$('mpErr').textContent='Não foi possível carregar o mapa. Verifique a internet.';return}
+ mapa=L.map('map').setView([-20.13,-40.31],12);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
+ camada=L.layerGroup().addTo(mapa);
+ const salvo=ls.get('tanque-cheio.local');if(salvo){try{const [la,lo]=JSON.parse(salvo);centrar(la,lo,false)}catch(e){}}
+ usarLocal(!salvo)}
+function usarLocal(avisar){if(!navigator.geolocation){if(avisar)$('mpErr').textContent='Este aparelho não informa a localização. Busque pela cidade.';return}
+ $('mpInfo').textContent='Procurando sua localização…';
+ navigator.geolocation.getCurrentPosition(p=>{centrar(p.coords.latitude,p.coords.longitude,true)},()=>{$('mpInfo').textContent='';if(avisar)$('mpErr').textContent='Não foi possível usar sua localização. Busque pela cidade ou bairro.'},{enableHighAccuracy:false,timeout:10000,maximumAge:300000})}
+$('mpLocal').addEventListener('click',()=>usarLocal(true));
+$('mpRaio').addEventListener('change',()=>centro&&buscarLugares());
+$('mpBuscaF').addEventListener('submit',async e=>{e.preventDefault();const q=$('mpBusca').value.trim();if(!q||!mapa)return;$('mpErr').textContent='';
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(q),{headers:{'Accept-Language':'pt-BR'}});const j=await r.json();if(!j.length)return $('mpErr').textContent='Lugar não encontrado.';centrar(+j[0].lat,+j[0].lon,false)}
+ catch(x){$('mpErr').textContent='Busca indisponível agora. Tente de novo.'}});
+function centrar(la,lo,eu){centro=[la,lo];ls.set('tanque-cheio.local',JSON.stringify(centro));mapa.setView(centro,13);
+ if(meuPonto)meuPonto.remove();meuPonto=L.circleMarker(centro,{radius:8,color:'#fff',weight:3,fillColor:'#0f5a82',fillOpacity:1}).addTo(mapa).bindPopup(eu?'Você está aqui':'Centro da busca');buscarLugares()}
+const dist=(a,b,c,d)=>{const t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b),h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))};
+let buscaN=0;
+async function buscarLugares(){const r=+$('mpRaio').value,[la,lo]=centro,n=++buscaN;$('mpInfo').textContent='Buscando…';$('mpErr').textContent='';
+ const q=`[out:json][timeout:25];(${MCATS.map(c=>`nwr${c[2]}(around:${r},${la},${lo});`).join('')});out center tags 400;`;
+ try{const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!res.ok)throw 0;const j=await res.json();if(n!==buscaN)return;
+  lugares=j.elements.map(e=>{const t=e.tags||{},lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;const k=t.shop==='car_repair'?'oficina':t.shop==='car_parts'?'pecas':t.shop==='tyres'?'pneus':t.amenity==='fuel'?'posto':t.amenity==='car_wash'?'lava':t.amenity==='charging_station'?'eletrica':'';
+   return {k,lat,lon,nome:t.name||t.brand||'',tel:(t.phone||t['contact:phone']||t['contact:whatsapp']||'').split(';')[0].trim(),end:[t['addr:street'],t['addr:housenumber'],t['addr:suburb']].filter(Boolean).join(', '),hor:t.opening_hours||'',d:dist(la,lo,lat,lon)}}).filter(x=>x.k&&x.lat!=null);
+  lugares.sort((a,b)=>a.d-b.d);desenharLugares()}
+ catch(x){if(n!==buscaN)return;$('mpInfo').textContent='';$('mpErr').textContent='O serviço do mapa está ocupado. Tente de novo em alguns segundos.'}}
+function desenharLugares(){if(!camada)return;camada.clearLayers();const cor=Object.fromEntries(MCATS.map(c=>[c[0],c[3]])),nomeCat=Object.fromEntries(MCATS.map(c=>[c[0],c[1]]));
+ const vis=lugares.filter(x=>ativos.has(x.k)),rota=x=>`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`,tel=x=>'tel:'+x.tel.replace(/[^\d+]/g,'');
+ vis.forEach(x=>L.circleMarker([x.lat,x.lon],{radius:7,color:'#fff',weight:2,fillColor:cor[x.k],fillOpacity:1}).addTo(camada).bindPopup(`<b>${esc(x.nome||nomeCat[x.k])}</b><br>${esc(nomeCat[x.k])} · ${num(x.d,1)} km${x.tel?`<br><a href="${esc(tel(x))}">${esc(x.tel)}</a>`:''}<br><a href="${rota(x)}" target="_blank" rel="noopener">Como chegar</a>`));
+ $('mpInfo').textContent=centro?(vis.length?`${vis.length} lugar${vis.length>1?'es':''} encontrado${vis.length>1?'s':''}`:'Nada encontrado nesse raio. Aumente o raio.'):'';
+ $('mpList').innerHTML=vis.slice(0,40).map(x=>`<div class="lugar"><div><b>${esc(x.nome||nomeCat[x.k])}</b><div class="muted small">${esc(nomeCat[x.k])}${x.end?' · '+esc(x.end):''}${x.hor?' · '+esc(x.hor):''}</div></div><div class="muted small">${num(x.d,1)} km</div><div class="acts">${x.tel?`<a href="${esc(tel(x))}">Ligar</a>`:''}<a href="${rota(x)}" target="_blank" rel="noopener">Como chegar</a></div></div>`).join('')}
+
+// ---------- início ----------
 addEventListener('online',()=>{sync();pull()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(Q.length||M.dirty)sync();else pull()}});
-fillV();resetF();resetG();$('le-udata').value='';route();render();showAcc();
-if(M.code){if(M.dirty)sync();else pull()}
-if(window.claude&&claude.use){claude.use('downloads').then(d=>{if(d){dl=d;$('bDown').hidden=false}}).catch(()=>{})}
-}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&session){if(Q.length||M.dirty)sync();else pull()}});
+const qs=new URLSearchParams(location.search);
+if(qs.get('assinatura')==='ok'){toast('Pagamento recebido. Liberando sua assinatura…');history.replaceState(null,'',location.pathname+location.hash);
+ let n=0;const tick=async()=>{n++;await carregarConta();if(!(conta&&conta.assinatura.status==='ativa')&&n<8)setTimeout(tick,3000)};setTimeout(tick,2500)}
+resetF();resetG();render();
+let iniciou=false;
+sb.auth.onAuthStateChange((ev,s)=>{const antes=session&&session.user.id;session=s;
+ if(ev==='SIGNED_OUT'){conta=null;carroId=null;carregando=false;route();return}
+ if(s&&(!iniciou||antes!==s.user.id)){iniciou=true;setTimeout(async()=>{await carregarConta();carregando=false;route();
+   rpc('aceitar_termos',{p_versao:'2026-12-29'}).catch(()=>{});
+   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}},0)}
+ else if(!s){iniciou=true;carregando=false;route()}});
 </script>
 </body>
 </html>
