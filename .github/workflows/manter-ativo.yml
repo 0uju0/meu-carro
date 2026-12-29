@@ -17,10 +17,10 @@ jobs:
       - name: Consultar o banco
         run: |
           status=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-            "https://fgqpcbmrsqiuhnesnqnv.supabase.co/rest/v1/rpc/carro_ler" \
+            "https://fgqpcbmrsqiuhnesnqnv.supabase.co/rest/v1/rpc/ping" \
             -H "apikey: sb_publishable_9kDtL_Vcvff2eoS0FqyH8Q_zWpTn1U3" \
             -H "Content-Type: application/json" \
-            -d '{"p_codigo":"MANTER-ATIVO-0000"}')
+            -d '{}')
           echo "Resposta do banco: $status"
           test "$status" = "200"
 
