@@ -1,4 +1,4 @@
-# Meu carro
+# Tanque Cheio
 
 App pessoal de controle do carro: abastecimentos com consumo médio (km/l), gastos por categoria e lembretes de manutenção.
 
