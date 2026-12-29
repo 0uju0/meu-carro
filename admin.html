@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Meu carro · Gestão</title>
+<title>Tanque Cheio · Gestão</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +56,7 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
 </style>
 <header>
  <div class="wrap">
-  <div class="top"><h1>Meu carro · Gestão</h1><div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="btnRefresh">Atualizar</button><button type="button" id="btnSair">Sair</button></div></div>
+  <div class="top"><h1>Tanque Cheio · Gestão</h1><div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="btnRefresh">Atualizar</button><button type="button" id="btnSair">Sair</button></div></div>
   <div class="kpis" id="kpis" hidden>
    <div class="kpi"><b id="kClientes">–</b><span>Clientes cadastrados</span></div>
    <div class="kpi"><b id="kAtivos">–</b><span>Usaram nos últimos 30 dias</span></div>
@@ -198,7 +198,7 @@ h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px;margin-bottom:10px}
 
 <script>
 {
-const API='https://ldoxopsmeggpyokexjkg.supabase.co/rest/v1/rpc/',KEY='sb_publishable_0dWZL0FTFSpibthbDwcB5g_goZqrPX_',LK='meu-carro.admin';
+const API='https://fgqpcbmrsqiuhnesnqnv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_9kDtL_Vcvff2eoS0FqyH8Q_zWpTn1U3',LK='tanque-cheio.admin';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -275,7 +275,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.clo
 
 $('dForm').addEventListener('submit',async e=>{e.preventDefault();if(!atual)return;const c=atual,v={p_id:c.id,p_cliente:$('d-cliente').value.trim(),p_contato:$('d-contato').value.trim(),p_situacao:$('d-sit').value,p_obs:$('d-obs').value.trim()};
  try{await rpc('admin_salvar',v);Object.assign(c,{cliente:v.p_cliente,contato:v.p_contato,situacao:v.p_situacao,obs:v.p_obs});$('dOk').textContent='Salvo';$('dTit').textContent=c.cliente||'Sem nome cadastrado';render()}catch(x){$('dOk').textContent='Não salvou. Tente de novo.'}});
-$('dBk').addEventListener('click',async()=>{if(!atual)return;try{const r=await rpc('admin_cliente',{p_id:atual.id});const d=r.dados||{};baixar(`backup-${(d.v&&d.v.placa||'cliente-'+atual.id).replace(/[^A-Za-z0-9-]/g,'')}-${hoje()}.json`,JSON.stringify({app:'meu-carro',versao:1,exportado:hoje(),v:d.v||{},a:d.a||[],g:d.g||[],l:d.l||[]},null,1))}catch(x){$('dErr').textContent='Não deu para baixar.'}});
+$('dBk').addEventListener('click',async()=>{if(!atual)return;try{const r=await rpc('admin_cliente',{p_id:atual.id});const d=r.dados||{};baixar(`backup-${(d.v&&d.v.placa||'cliente-'+atual.id).replace(/[^A-Za-z0-9-]/g,'')}-${hoje()}.json`,JSON.stringify({app:'tanque-cheio',versao:1,exportado:hoje(),v:d.v||{},a:d.a||[],g:d.g||[],l:d.l||[]},null,1))}catch(x){$('dErr').textContent='Não deu para baixar.'}});
 let pend=null;
 const ask=(txt,exigir,fn)=>{$('dAskTxt').textContent=txt;const i=$('dAskIn');i.hidden=!exigir;i.value='';i.placeholder=exigir||'';pend={fn,exigir};$('dAsk').hidden=false;(exigir?i:$('dYes')).focus()};
 $('dNo').addEventListener('click',()=>{$('dAsk').hidden=true;pend=null});
@@ -284,8 +284,8 @@ $('dCod').addEventListener('click',()=>ask('Gerar um código novo para este clie
 $('dCodCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('dCodTxt').textContent);$('dCodCopy').textContent='Copiado'}catch(x){}});
 $('dDel').addEventListener('click',()=>ask('Excluir este cliente e todos os dados dele? Não tem como desfazer. Baixe o backup antes, se quiser guardar.','EXCLUIR',async()=>{await rpc('admin_excluir',{p_id:atual.id});C=C.filter(z=>z!==atual);fechar();await carregar()}));
 
-$('bTudo').addEventListener('click',async()=>{const b=$('bTudo');b.disabled=true;try{const r=await rpc('admin_backup');baixar(`backup-completo-meu-carro-${hoje()}.json`,JSON.stringify(r,null,1));$('bInfo').textContent=`Backup baixado: ${r.clientes.length} clientes.`}catch(x){$('bInfo').textContent='Não deu para baixar o backup.'}b.disabled=false});
-$('bCsv').addEventListener('click',()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Cliente','Contato','Situação','Carro','Modelo','Placa','Desde','Última atividade','Abastecimentos','Gastos','Gasto lançado (R$)','Observações'],...C.map(c=>[c.cliente,c.contato,SIT[c.situacao]||c.situacao,c.carro.nome,c.carro.modelo,c.carro.placa,fdate(c.criado_em),fdate(c.atualizado_em),c.n_a,c.n_g,String(c.total).replace('.',','),c.obs])];baixar(`clientes-meu-carro-${hoje()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n'),'text/csv')});
+$('bTudo').addEventListener('click',async()=>{const b=$('bTudo');b.disabled=true;try{const r=await rpc('admin_backup');baixar(`backup-completo-tanque-cheio-${hoje()}.json`,JSON.stringify(r,null,1));$('bInfo').textContent=`Backup baixado: ${r.clientes.length} clientes.`}catch(x){$('bInfo').textContent='Não deu para baixar o backup.'}b.disabled=false});
+$('bCsv').addEventListener('click',()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Cliente','Contato','Situação','Carro','Modelo','Placa','Desde','Última atividade','Abastecimentos','Gastos','Gasto lançado (R$)','Observações'],...C.map(c=>[c.cliente,c.contato,SIT[c.situacao]||c.situacao,c.carro.nome,c.carro.modelo,c.carro.placa,fdate(c.criado_em),fdate(c.atualizado_em),c.n_a,c.n_g,String(c.total).replace('.',','),c.obs])];baixar(`clientes-tanque-cheio-${hoje()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(';')).join('\n'),'text/csv')});
 
 route();
 if(chave){carregar().then(()=>{if(!location.hash)location.hash='visao'}).catch(()=>{R=null;route()})}
