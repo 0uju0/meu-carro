@@ -77,7 +77,7 @@ function falha(t){$('tNome').textContent='Histórico indisponível';$('erroTxt')
  let r;try{const res=await fetch(SB_URL+'/rest/v1/rpc/historico_ver',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:t})});r=await res.json()}
  catch(e){return falha('Sem conexão. Tente de novo em instantes.')}
  if(!r||!r.ok)return falha('Este link foi desligado por quem o criou, ou o carro mudou de dono.');
- const v=r.v||{},a=r.a||[],g=r.g||[],l=r.l||[],valores=!(r.opcoes&&r.opcoes.valores===false);
+ const v=r.v||{},a=r.a||[],g=r.g||[],l=(r.l||[]).filter(x=>!x.venc),valores=!(r.opcoes&&r.opcoes.valores===false);
  document.title=(v.nome||v.modelo||'Carro')+' · Histórico · Tanque Cheio';
  $('tNome').textContent=v.modelo||v.nome||'Carro';
  $('tSub').textContent=[v.modelo&&v.nome?v.nome:'',v.placa?'Placa '+v.placa:''].filter(Boolean).join(' · ');
