@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meu carro</title>
+<title>Tanque Cheio</title>
 <meta name="claude:search" content="Aplicativo pessoal de controle de carro: registre abastecimentos com quilometragem e veja o consumo médio em km/l, lance gastos de manutenção e peças por categoria e acompanhe lembretes de manutenção por km ou tempo. Painel com mostrador de consumo, custo por km e gastos do mês. Os dados ficam no navegador de quem usa, com backup em arquivo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -49,7 +49,7 @@ label>input,label>select,label>textarea{margin-top:4px}
 </style>
 <header id="hero">
  <div class="wrap">
-  <div class="top"><h1 id="vName">Meu carro</h1><div class="sub"><span id="vSub">Cadastre seu carro em Ajustes</span> <span id="sync" class="pill" role="status"></span></div></div>
+  <div class="top"><h1 id="vName">Tanque Cheio</h1><div class="sub"><span id="vSub">Cadastre seu carro em Ajustes</span> <span id="sync" class="pill" role="status"></span></div></div>
   <div class="grid">
    <svg id="gauge" viewBox="0 0 240 145" role="img" aria-label="Consumo médio"></svg>
    <div class="figs">
@@ -106,6 +106,7 @@ h3{font-size:19px;margin-bottom:10px}
    <h3>Primeira vez</h3>
    <p class="muted" style="margin:0 0 12px;font-size:15px">Crie seu código. Se este aparelho já tiver dados do app, eles vão junto para a nuvem.</p>
    <button class="p" type="button" id="eNovo">Criar meu código</button>
+   <p class="err" id="eNovoErr" role="alert"></p>
    <div id="eNovoOk" hidden>
     <p style="margin:14px 0 0;font-weight:600">Este é o seu código. Guarde num lugar seguro:</p>
     <div class="code" id="eCodigo"></div>
@@ -298,7 +299,7 @@ const load=()=>{try{const r=localStorage.getItem(K);if(r)return norm(JSON.parse(
 let S=load();
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S));okStore=true}catch(e){okStore=false}};
 const commit=()=>{persist();render()};
-const API='https://ldoxopsmeggpyokexjkg.supabase.co/rest/v1/rpc/',KEY='sb_publishable_0dWZL0FTFSpibthbDwcB5g_goZqrPX_',MK='meu-carro.nuvem';
+const API='https://fgqpcbmrsqiuhnesnqnv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_9kDtL_Vcvff2eoS0FqyH8Q_zWpTn1U3',MK='tanque-cheio.nuvem';
 let M={code:'',ver:0,dirty:false};try{M=Object.assign(M,JSON.parse(localStorage.getItem(MK)||'{}'))}catch(e){}
 const saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
 const pay=st=>({v:st.v,a:st.a,g:st.g,l:st.l});
@@ -312,7 +313,8 @@ async function sync(){if(busy||!M.code)return;if(!Q.length&&!M.dirty){setNet('ok
  try{for(let i=0;i<5;i++){const sent=Q.length,body=pay(S);const r=await rpc('carro_salvar',{p_codigo:M.code,p_dados:body,p_versao:M.ver});
    if(r.ok){M.ver=r.versao;srv=clone(body);Q.splice(0,sent);M.dirty=Q.length>0;saveM();if(!Q.length)break;continue}
    if(r.erro==='versao'){let base=norm(r.dados);M.ver=r.versao;if(Q.length)Q.forEach(f=>f(base));else base=mergeById(base,S);S=keepLocal(base);persist();render();continue}
-   if(r.erro==='codigo'){busy=false;setNet('bad');return}}
+   if(r.erro==='codigo'){busy=false;setNet('bad');return}
+   busy=false;setNet('off');return}
   busy=false;setNet(Q.length||M.dirty?'off':'ok');if(Q.length)setTimeout(sync,500)}
  catch(e){busy=false;setNet('off')}}
 async function pull(){if(!M.code||busy||Q.length||M.dirty)return;try{const r=await rpc('carro_ler',{p_codigo:M.code});if(r.ok){if(r.versao!==M.ver){S=keepLocal(norm(r.dados));srv=pay(S);M.ver=r.versao;saveM();persist();render();fillV()}setNet('ok')}else setNet('bad')}catch(e){setNet('off')}}
@@ -348,7 +350,7 @@ function render(){
  const avg=totL?totKm/totL:0,last=sg.length?sg[sg.length-1].kml:0;
  const ym=today().slice(0,7);
  const mes=S.a.filter(x=>(x.data||'').slice(0,7)===ym).reduce((s,x)=>s+(+x.total||0),0)+S.g.filter(x=>(x.data||'').slice(0,7)===ym).reduce((s,x)=>s+(+x.valor||0),0);
- $('vName').textContent=S.v.nome||S.v.modelo||'Meu carro';
+ $('vName').textContent=S.v.nome||S.v.modelo||'Tanque Cheio';
  $('vSub').textContent=[S.v.nome?S.v.modelo:'',S.v.placa].filter(Boolean).join(' · ')||'Cadastre seu carro em Ajustes';
  $('gauge').innerHTML=gauge(avg);
  $('fLast').textContent=last?num(last,1)+' km/l':'–';
@@ -452,13 +454,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('vForm').addEventListener('submit',e=>{e.preventDefault();const v={nome:$('v-nome').value.trim(),modelo:$('v-modelo').value.trim(),placa:$('v-placa').value.trim().toUpperCase(),tanque:+$('v-tanque').value||''};act(st=>{st.v=v});$('vOk').textContent='Salvo'});
 const fillV=()=>{$('v-nome').value=S.v.nome||'';$('v-modelo').value=S.v.modelo||'';$('v-placa').value=S.v.placa||'';$('v-tanque').value=S.v.tanque||''};
 
-const dump=()=>JSON.stringify({app:'meu-carro',versao:1,exportado:today(),v:S.v,a:S.a,g:S.g,l:S.l},null,1);
+const dump=()=>JSON.stringify({app:'tanque-cheio',versao:1,exportado:today(),v:S.v,a:S.a,g:S.g,l:S.l},null,1);
 const markBk=()=>{S.bk=today();commit()};
 $('bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dump());markBk();$('bInfo').textContent='Backup copiado. Cole num lugar seguro, como uma conversa sua no WhatsApp ou um e-mail para você mesmo.'}catch(e){$('bText').value=dump();$('bText').select();$('bInfo').textContent='Não deu para copiar sozinho. O backup está na caixa abaixo: selecione e copie.'}});
 let dl=null;
-$('bDown').addEventListener('click',async()=>{if(!dl)return;try{await dl.save({filename:'backup-meu-carro-'+today()+'.json',data:dump()});markBk()}catch(e){$('bInfo').textContent='O download não foi concluído. Use "Copiar backup".'}});
+$('bDown').addEventListener('click',async()=>{if(!dl)return;try{await dl.save({filename:'backup-tanque-cheio-'+today()+'.json',data:dump()});markBk()}catch(e){$('bInfo').textContent='O download não foi concluído. Use "Copiar backup".'}});
 let pend=null;
-const ask=(t,fn)=>{$('bAskTxt').textContent=t;pend=fn;$('bAsk').hidden=false};
+const ask=(t,fn)=>{$('bAskTxt').textContent=t;pend=fn;$('bAsk').hidden=false;$('bAsk').scrollIntoView({block:'center',behavior:'smooth'})};
 $('bNo').addEventListener('click',()=>{$('bAsk').hidden=true;pend=null});
 $('bYes').addEventListener('click',()=>{$('bAsk').hidden=true;if(pend)pend();pend=null});
 const parseBk=t=>{const o=JSON.parse(t);if(!o||!Array.isArray(o.a)||!Array.isArray(o.g))throw 0;return norm(o)};
@@ -485,16 +487,19 @@ const copyTxt=async(t,el,ok)=>{try{await navigator.clipboard.writeText(t);el.tex
 $('aCopy').addEventListener('click',()=>copyTxt(fmtCod(M.code),$('aInfo'),'Código copiado.'));
 $('aSair').addEventListener('click',()=>ask('Sair deste aparelho? Os dados continuam na nuvem; para voltar, você vai precisar do código.',()=>{M={code:'',ver:0,dirty:false};saveM();Q=[];srv=null;S=norm(null);persist();showCod=false;showAcc();setNet('');fillV();location.hash='';route();render()}));
 $('eNovo').addEventListener('click',async()=>{const b=$('eNovo');b.disabled=true;b.textContent='Criando…';
- try{const r=await rpc('carro_novo',{p_dados:pay(S.demo?norm(null):S)});novoCod=r.codigo;$('eCodigo').textContent=novoCod;$('eNovoOk').hidden=false;b.hidden=true;
+ $('eNovoErr').textContent='';
+ try{const r=await rpc('carro_novo',{p_dados:pay(S.demo?norm(null):S)});if(!r||!r.codigo)throw new Error('sem codigo');novoCod=r.codigo;$('eCodigo').textContent=novoCod;$('eNovoOk').hidden=false;b.hidden=true;
   M={code:novoCod,ver:r.versao,dirty:false};saveM();if(S.demo)S=norm(null);srv=pay(S);persist()}
- catch(e){b.disabled=false;b.textContent='Tentar de novo';$('eErr').textContent='';b.insertAdjacentHTML('afterend','<p class="err">Sem conexão com a nuvem. Verifique a internet e tente de novo.</p>')}});
+ catch(e){b.disabled=false;b.textContent='Tentar de novo';$('eNovoErr').textContent='Sem conexão com a nuvem. Verifique a internet e tente de novo.'}});
 $('eCopiar').addEventListener('click',()=>copyTxt(novoCod,$('eCopiar'),'Copiado'));
-$('eContinuar').addEventListener('click',()=>{location.hash='painel';route();render();setNet('ok')});
+$('eContinuar').addEventListener('click',()=>{location.hash='painel';route();render();showAcc();setNet('ok')});
 $('eForm').addEventListener('submit',async e=>{e.preventDefault();const c=fmtCod($('e-cod').value),err=$('eErr');err.textContent='';
  if(c.replace(/-/g,'').length!==16)return err.textContent='O código tem 16 letras e números, como XXXX-XXXX-XXXX-XXXX.';
  $('eEntrar').disabled=true;
  try{const r=await rpc('carro_ler',{p_codigo:c});if(!r.ok){err.textContent='Código não encontrado. Confira as letras e os números.';return}
-  M={code:c,ver:r.versao,dirty:false};saveM();S=keepLocal(norm(r.dados));srv=pay(S);persist();fillV();resetF();location.hash='painel';route();render();showAcc();setNet('ok')}
+  const nv=norm(r.dados),vazio=!nv.a.length&&!nv.g.length,local=!S.demo&&(S.a.length||S.g.length);
+  M={code:c,ver:r.versao,dirty:false};
+  if(vazio&&local){srv=pay(nv);M.dirty=true;saveM()}else{saveM();S=keepLocal(nv);srv=pay(S)}persist();fillV();resetF();location.hash='painel';route();render();showAcc();setNet('ok');if(M.dirty)sync()}
  catch(e){err.textContent='Sem conexão com a nuvem. Verifique a internet e tente de novo.'}
  finally{$('eEntrar').disabled=false}});
 addEventListener('online',()=>{sync();pull()});
