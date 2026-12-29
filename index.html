@@ -289,7 +289,7 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--mute);text-align:center}
     <label class="w">O que<input type="text" id="dv-nome" maxlength="60" placeholder="IPVA"></label>
     <label>Vence em<input type="date" id="dv-data"></label>
     <label>Repetir a cada (anos)<input type="number" id="dv-anos" inputmode="numeric" min="0" max="20" step="1" value="1"></label>
-    <p class="muted small w" style="margin:0">Você recebe aviso 30 dias antes, 7 dias antes e no dia. Use 0 para não repetir.</p>
+    <p class="muted small w" style="margin:0">Você recebe aviso com a antecedência escolhida em Mais › Notificações (padrão: 30 dias), 7 dias antes e no dia. Use 0 para não repetir.</p>
     <p class="err w" id="dvErr" role="alert"></p>
     <div class="acts w"><button class="p" type="submit">Adicionar vencimento</button></div>
    </form>
@@ -383,6 +383,12 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--mute);text-align:center}
    <div class="box">
     <h3>Notificações</h3>
     <p class="muted small" id="nTxt" style="margin:0 0 10px"></p>
+    <form class="f" id="nPrefs" style="margin:0 0 12px" novalidate>
+     <label>Avisar manutenção ao chegar em<select id="np-pct"><option value="70">70% do prazo</option><option value="80">80% do prazo</option><option value="90" selected>90% do prazo (padrão)</option><option value="95">95% do prazo</option><option value="100">100% (só na hora)</option></select></label>
+     <label>Avisar vencimentos com<select id="np-dias"><option value="7">7 dias de antecedência</option><option value="15">15 dias de antecedência</option><option value="30" selected>30 dias de antecedência (padrão)</option><option value="60">60 dias de antecedência</option></select></label>
+     <label>Horário dos avisos<select id="np-hora"><option value="8" selected>8h (padrão)</option><option value="12">12h</option><option value="16">16h</option><option value="20">20h</option></select></label>
+     <div class="acts w"><button type="submit" class="g">Salvar preferências de aviso</button></div>
+    </form>
     <div class="acts"><button type="button" class="p" id="nAtivar">Ativar notificações</button><button type="button" class="g" id="nDesativar" hidden>Desativar neste aparelho</button><button type="button" id="nInstalar" hidden>Instalar o app</button><button type="button" class="g" id="nTeste" hidden>Enviar notificação de teste</button></div>
    </div>
    <div class="box">
@@ -741,7 +747,7 @@ function pushStatusTxt(){if(!pushOk())return isIOS&&!standalone?'Para receber av
  if(Notification.permission==='granted'&&pushOn)return 'Você recebe um aviso no celular quando um lembrete estiver perto de vencer.';
  if(Notification.permission==='denied')return 'As notificações estão bloqueadas neste aparelho. Libere nas configurações do navegador.';
  return 'Ative em Mais › Notificações para receber um aviso no celular quando um lembrete estiver perto de vencer.'}
-async function renderPush(){if(swReg&&pushOk()){try{pushOn=!!(await swReg.pushManager.getSubscription())}catch(e){}}
+async function renderPush(){carregarPrefs();if(swReg&&pushOk()){try{pushOn=!!(await swReg.pushManager.getSubscription())}catch(e){}}
  $('nTxt').textContent=pushStatusTxt();$('nAtivar').hidden=!pushOk()||pushOn||S.demo||!session;$('nDesativar').hidden=!pushOn;
  $('nInstalar').hidden=!(instalarEvt||(isIOS&&!standalone));$('nTeste').hidden=!pushOn;$('lNotif').textContent=pushStatusTxt()}
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
@@ -754,6 +760,10 @@ $('nAtivar').addEventListener('click',async()=>{try{
 $('nDesativar').addEventListener('click',async()=>{try{const s=await swReg.pushManager.getSubscription();if(s){await rpc('push_cancelar',{p_endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}pushOn=false;renderPush();toast('Notificações desativadas neste aparelho')}catch(e){}});
 $('nTeste').addEventListener('click',async()=>{try{const {data,error}=await sb.functions.invoke('lembretes',{body:{acao:'teste'}});if(error)throw error;toast(data&&data.enviados?'Notificação enviada. Ela chega em alguns segundos.':'Nenhum aparelho com notificação ativa.')}catch(e){toast('Não foi possível enviar o teste agora.')}});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarEvt=e;renderPush()});
+let prefsOk=false;
+async function carregarPrefs(){if(prefsOk||S.demo||!session)return;try{const r=await rpc('prefs_ler',{});if(r&&r.ok){$('np-pct').value=String(r.pct);$('np-dias').value=String(r.dias);$('np-hora').value=String(r.hora);prefsOk=true}}catch(e){}}
+$('nPrefs').addEventListener('submit',async e=>{e.preventDefault();if(S.demo)return toast('No modo de exemplo nada é salvo.');
+ try{const r=await rpc('prefs_salvar',{p_pct:+$('np-pct').value,p_dias:+$('np-dias').value,p_hora:+$('np-hora').value});toast(r&&r.ok?'Preferências de aviso salvas':'Não foi possível salvar')}catch(x){toast('Sem conexão. Tente de novo.')}});
 $('nInstalar').addEventListener('click',async()=>{if(instalarEvt){instalarEvt.prompt();instalarEvt=null;renderPush()}else alert('No iPhone: toque no botão Compartilhar do Safari e escolha "Adicionar à Tela de Início".')});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;renderPush()}).catch(()=>{})}
 
