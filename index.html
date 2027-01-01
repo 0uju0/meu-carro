@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://fgqpcbmrsqiuhnesnqnv.supabase.co wss://fgqpcbmrsqiuhnesnqnv.supabase.co https://overpass-api.de https://nominatim.openstreetmap.org https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tanque Cheio</title>
 <meta name="description" content="Controle do seu carro: consumo real em km/l, gastos, lembretes de manutenção com aviso no celular, oficinas por perto e histórico para vender.">
@@ -438,7 +439,7 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--mute);text-align:center}
 <footer class="wrap">Tanque Cheio · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></footer>
 
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
 const SB_URL='https://fgqpcbmrsqiuhnesnqnv.supabase.co',SB_KEY='sb_publishable_9kDtL_Vcvff2eoS0FqyH8Q_zWpTn1U3',PRECO='R$ 14,90';
 const sb=createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'tanque-cheio.auth'}});
 const LEGACY='meu-carro.v1',SELK='tanque-cheio.carro',CK=id=>'tanque-cheio.carro.'+id;
@@ -823,7 +824,7 @@ $('scEntrarF').addEventListener('submit',async e=>{e.preventDefault();const c=fm
  if(c.replace(/-/g,'').length!==16)return err.textContent='O código tem 16 letras e números, como XXXX-XXXX-XXXX-XXXX.';
  try{const r=await rpc('carro_entrar',{p_codigo:c});
   if(r.ok){$('scCod').value='';ls.set(SELK,String(r.id));location.hash='painel';await carregarConta();toast(r.papel==='dono'?'Carro adicionado. Agora você é o dono.':'Carro adicionado com acesso compartilhado.')}
-  else err.textContent=r.erro==='codigo'?'Código não encontrado. Confira as letras e os números.':r.erro==='assinatura'?'Para assumir um carro como dono, sua assinatura precisa estar ativa.':r.erro==='limite'?'Este carro já tem o máximo de pessoas com acesso.':'Não foi possível adicionar.'}
+  else err.textContent=r.erro==='codigo'?'Código não encontrado. Confira as letras e os números.':r.erro==='assinatura'?'Para assumir um carro como dono, sua assinatura precisa estar ativa.':r.erro==='tentativas'?'Muitas tentativas com código errado. Espere 1 hora e tente de novo.':r.erro==='limite'?'Este carro já tem o máximo de pessoas com acesso.':'Não foi possível adicionar.'}
  catch(x){err.textContent='Sem conexão. Tente de novo.'}});
 
 // ---------- dados de exemplo ----------
@@ -871,7 +872,7 @@ async function buscarLugares(){const r=+$('mpRaio').value,[la,lo]=centro,n=++bus
   lugares.sort((a,b)=>a.d-b.d);desenharLugares()}
  catch(x){if(n!==buscaN)return;$('mpInfo').textContent='';$('mpErr').textContent='O serviço do mapa está ocupado. Tente de novo em alguns segundos.'}}
 function desenharLugares(){if(!camada)return;camada.clearLayers();const cor=Object.fromEntries(MCATS.map(c=>[c[0],c[3]])),nomeCat=Object.fromEntries(MCATS.map(c=>[c[0],c[1]]));
- const vis=lugares.filter(x=>ativos.has(x.k)),rota=x=>`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`,tel=x=>'tel:'+x.tel.replace(/[^\d+]/g,'');
+ const vis=lugares.filter(x=>ativos.has(x.k)),rota=x=>`https://www.google.com/maps/dir/?api=1&destination=${Number(x.lat)},${Number(x.lon)}`,tel=x=>'tel:'+x.tel.replace(/[^\d+]/g,'');
  vis.forEach(x=>L.circleMarker([x.lat,x.lon],{radius:7,color:'#fff',weight:2,fillColor:cor[x.k],fillOpacity:1}).addTo(camada).bindPopup(`<b>${esc(x.nome||nomeCat[x.k])}</b><br>${esc(nomeCat[x.k])} · ${num(x.d,1)} km${x.tel?`<br><a href="${esc(tel(x))}">${esc(x.tel)}</a>`:''}<br><a href="${rota(x)}" target="_blank" rel="noopener">Como chegar</a>`));
  $('mpInfo').textContent=centro?(vis.length?`${vis.length} lugar${vis.length>1?'es':''} encontrado${vis.length>1?'s':''}`:'Nada encontrado nesse raio. Aumente o raio.'):'';
  $('mpList').innerHTML=vis.slice(0,40).map(x=>`<div class="lugar"><div><b>${esc(x.nome||nomeCat[x.k])}</b><div class="muted small">${esc(nomeCat[x.k])}${x.end?' · '+esc(x.end):''}${x.hor?' · '+esc(x.hor):''}</div></div><div class="muted small">${num(x.d,1)} km</div><div class="acts">${x.tel?`<a href="${esc(tel(x))}">Ligar</a>`:''}<a href="${rota(x)}" target="_blank" rel="noopener">Como chegar</a></div></div>`).join('')}
