@@ -140,6 +140,7 @@ async function setup(ctx, log) {
   await d.goto('http://app.local/index.html'); await d.waitForTimeout(1200);
   const naLogin = await d.evaluate(() => document.querySelector('section.on')?.dataset.v);
   if (naLogin === 'login') { await d.click('#login .demoBtn'); await d.waitForTimeout(600); ok('modo exemplo abre', await d.evaluate(() => document.querySelector('section.on')?.dataset.v) === 'painel'); }
+  else ok('modo exemplo abre', false);
   // desktop
   const dk = await b.newContext({ viewport: { width: 1280, height: 860 }, locale: 'pt-BR' }); await setup(dk, []);
   const q = await dk.newPage(); q.on('pageerror', e => erros.push('desktop: ' + e.message));
@@ -148,4 +149,7 @@ async function setup(ctx, log) {
   console.log('ERROS:', erros.length ? erros.join('\n') : 'nenhum');
   console.log('RPCs:', [...new Set(log)].join(', '));
   await b.close();
+  // sem isto o npm test terminaria como sucesso mesmo com FALHA na lista
+  const falhas = passos.filter(x => x.startsWith('FALHA')).length;
+  if (falhas || erros.length) { console.log(`TESTE DO APP FALHOU: ${falhas} verificação(ões), ${erros.length} erro(s) de página`); process.exitCode = 1; }
 })();
