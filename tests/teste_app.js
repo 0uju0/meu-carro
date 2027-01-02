@@ -75,9 +75,11 @@ async function setup(ctx, log) {
   await p.evaluate(() => localStorage.setItem('meu-carro.v1', JSON.stringify({ v: { nome: 'Palio velho', modelo: 'Palio EDX' }, a: [{ id: 'x1', data: '2026-12-01', km: 1000, litros: 30, preco: 6, total: 180, tipo: 'Gasolina', cheio: true }], g: [], l: [] })));
   await p.reload(); await p.waitForTimeout(1200);
   ok('abre na tela de login', await visivel() === 'login'); await shot('01_login');
+  ok('login tem link para a landing', await p.isVisible('#ftSite a') && await p.getAttribute('#ftSite a', 'href') === './site/');
   await p.fill('#lEmail', 'jose@teste.dev'); await p.click('#lEnviar'); await p.waitForTimeout(500);
   ok('pede o código', !(await p.isHidden('#lCodF')));
   await p.fill('#lCod', '123456'); await p.click('#lEntrar'); await p.waitForTimeout(1500);
+  ok('link da landing só aparece no login', await p.isHidden('#ftSite'));
   ok('sem carro -> tela adicionar', await visivel() === 'semcarro');
   ok('oferece importar dados antigos', !(await p.isHidden('#scImpWrap'))); await shot('02_semcarro');
   await p.click('#scCriar'); await p.waitForTimeout(1800);

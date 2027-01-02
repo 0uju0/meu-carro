@@ -39,7 +39,8 @@ fs.mkdirSync(OUT, { recursive: true });
   }
   await go('painel');
   await p.screenshot({ path: path.join(OUT, 'app-painel.jpg'), type: 'jpeg', quality: 86, clip: { x: 0, y: 0, width: 390, height: 570 } }); console.log('ok app-painel');
-  await bloco('manutencao', 'Lembretes', 660, 'app-lembretes');
+  // 620: corta antes da linha "Este navegador não recebe notificações", que só aparece no navegador de teste
+  await bloco('manutencao', 'Lembretes', 620, 'app-lembretes');
   await bloco('trabalho', 'Resumo', 790, 'app-trabalho');
   await bloco('painel', 'Consumo por tanque', 650, 'app-gastos');
   await b.close();

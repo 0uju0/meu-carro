@@ -460,7 +460,7 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--mute);text-align:center}
  </div>
 </div>
 <div id="toast" role="status"><span id="tTxt"></span><button type="button" id="tUndo">Desfazer</button></div>
-<footer class="wrap">Tanque Cheio · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></footer>
+<footer class="wrap">Tanque Cheio · <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a><span id="ftSite" hidden> · <a href="./site/" style="white-space:nowrap">Conheça o Tanque Cheio</a></span></footer>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
@@ -548,7 +548,7 @@ function route(){
  if(v==='trabalho'&&!S.v.trabalho)v='painel';
  const app=views.includes(v);
  $('nav').hidden=!app;$('hero').classList.toggle('slim',!app||v==='mapa'||v==='mais');
- document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));$('ftSite').hidden=v!=='login';
  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(v==='assinar')renderAssinar();
  if(v==='semcarro'){let n=0;try{const o=JSON.parse(ls.get(LEGACY)||'null');n=o?(o.a||[]).length+(o.g||[]).length:0}catch(e){}$('scImpWrap').hidden=!n;$('scVoltar').hidden=!carroId}

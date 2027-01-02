@@ -10,10 +10,12 @@ App de controle do carro (consumo, gastos, lembretes, vencimentos, perfil de mot
 | Painel de gestão (chave de admin) | `admin.html` |
 | Histórico público para venda do carro | `historico.html` |
 | Termos e privacidade (LGPD) | `termos.html`, `privacidade.html` |
+| Landing page estática, sem JavaScript (https://0uju0.github.io/meu-carro/site/) | `site/index.html`, imagens em `site/img/` |
 | Service worker, manifesto, ícones | `sw.js`, `manifest.webmanifest`, `icons/` |
 | Banco (Postgres/Supabase), em ordem de aplicação | `supabase/sql/01` a `09` |
 | Funções do servidor (Deno) | `supabase/functions/assinatura`, `stripe-webhook`, `lembretes` |
 | Testes de ponta a ponta (backend falso) | `tests/` |
+| Regera as imagens da landing quando o visual do app mudar (`cd tests && npm install && npm run bundle && node capturas_landing.js`) | `tests/capturas_landing.js` |
 | Manter o banco ativo (a cada 2 dias) | `.github/workflows/manter-ativo.yml` |
 
 Site no ar: https://0uju0.github.io/meu-carro/ (GitHub Pages, branch `main`, publica em ~1 min após o push).
