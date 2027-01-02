@@ -1,0 +1,21 @@
+const { chromium } = require('playwright');const fs=require('fs'),path=require('path');
+fs.mkdirSync(path.join(__dirname,'out'),{recursive:true});
+const ago=d=>new Date(Date.now()-d*864e5).toISOString();
+const CH=[{id:1,email:'ana@teste.dev',tipo:'problema',mensagem:'O mapa não abriu no meu celular',status:'aberto',resposta:null,criado_em:ago(0.2),carro:'Onix'},{id:2,email:'beto@teste.dev',tipo:'sugestao',mensagem:'Poderia ter exportar para planilha',status:'resolvido',resposta:'Já está no backup.',criado_em:ago(3),carro:null}];
+const CO=[{email:'ana@teste.dev',criado_em:ago(10),ultimo_login:ago(0.2),status:'ativa',ativa:true,carros:1},{email:'beto@teste.dev',criado_em:ago(2),ultimo_login:ago(1),status:'teste',ativa:true,carros:2},{email:'caio@teste.dev',criado_em:ago(20),ultimo_login:ago(9),status:'teste',ativa:false,carros:1}];
+let resp=null;
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1280,height:900},locale:'pt-BR'});
+ await ctx.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.fulfill({body:''}));
+ await ctx.route(/supabase\.co\/rest\/v1\/rpc\/(\w+)/,r=>{const fn=r.request().url().split('/').pop();const a=JSON.parse(r.request().postData()||'{}');let o={};
+  if(fn==='admin_resumo')o={nome:'José',resumo:{clientes:4,ativos_30d:3,novos_mes:2,registros:40,contas:3,assinantes:1,em_teste:1,chamados_abertos:1,por_mes:[{mes:'Dez/2026',n:2}]},admins:[{nome:'José',ultimo_acesso:ago(0)}]};
+  else if(fn==='admin_clientes')o=[{id:1,cliente:'ana@teste.dev',contato:'ana@teste.dev',situacao:'ativo',carro:{nome:'Onix'},atualizado_em:ago(0.3),criado_em:ago(10),n_a:5,n_g:2,total:900,km:30000}];
+  else if(fn==='admin_chamados')o=CH;else if(fn==='admin_contas')o=CO;else if(fn==='admin_chamado_responder'){resp=a;o={ok:true}}
+  r.fulfill({contentType:'application/json',body:JSON.stringify(o)})});
+ await ctx.route(/^http:\/\/app\.local\/(.*)$/,r=>r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname, '..', 'admin.html'))}));
+ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto('http://app.local/admin.html');await p.fill('#l-chave','ADM-TESTE-123');await p.click('#lBtn');await p.waitForTimeout(800);
+ await p.goto('http://app.local/admin.html#chamados');await p.waitForTimeout(500);
+ await p.fill('[data-ch-rs="1"]','Corrigimos, atualize o app.');await p.selectOption('[data-ch-st="1"]','resolvido');await p.click('[data-ch-salvar="1"]');await p.waitForTimeout(500);
+ await p.screenshot({path:path.join(__dirname,'out','a_chamados.jpg'),type:'jpeg',quality:80});
+ await p.goto('http://app.local/admin.html#contas');await p.waitForTimeout(400);await p.screenshot({path:path.join(__dirname,'out','a_contas.jpg'),type:'jpeg',quality:80});
+ console.log('resposta enviada:',JSON.stringify(resp));console.log('kpi chamados:',await p.textContent('#kCham'));console.log('erros:',errs.length?errs:'nenhum');await b.close()})();
